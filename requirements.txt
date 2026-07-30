@@ -1,0 +1,56 @@
+# Pinned by actually creating a fresh conda env (python=3.12) and running
+# `pip freeze` inside it -- see ../DEPLOYMENT.md for the exact commands and
+# what was verified to run. torch is pinned to the CPU build here because
+# this pin was generated for functional smoke-testing on synthetic data, not
+# for reproducing the paper's own GPU training runs; the paper's actual runs
+# used torch==2.5.1+cu121 on CUDA 12.1 (see the checklist supplementary
+# material, item 4.8). For GPU training, install torch==2.5.1 from
+# https://download.pytorch.org/whl/cu121 instead of this file's torch line,
+# then install everything else from this file as-is.
+#
+# NOT included below (needed only for 07_external_validation's PULSE-7B /
+# LLaVA-based zero-shot scripts, not exercised in this smoke test because
+# they require downloading the ~14GB PULSE-7B checkpoint): the LLaVA
+# package and its dependencies from https://github.com/AIMedLab/PULSE
+# (`cd LLaVA && pip install -e ".[train]"`), plus `flash-attn`. See that
+# script's header comment and PULSE's own README for the install recipe.
+certifi==2026.7.22
+charset-normalizer==3.4.9
+contourpy==1.3.3
+cycler==0.12.1
+filelock==3.29.0
+fonttools==4.63.0
+fsspec==2026.4.0
+hf-xet==1.5.2
+huggingface_hub==0.36.2
+idna==3.18
+Jinja2==3.1.6
+joblib==1.5.3
+kiwisolver==1.5.0
+MarkupSafe==3.0.3
+matplotlib==3.11.1
+mpmath==1.3.0
+networkx==3.6.1
+numpy==1.26.4
+packaging==26.0
+pandas==3.0.2
+pillow==12.3.0
+pyparsing==3.3.2
+python-dateutil==2.9.0.post0
+PyYAML==6.0.3
+regex==2026.7.19
+requests==2.34.2
+safetensors==0.8.0
+scikit-learn==1.8.0
+scipy==1.17.1
+setuptools==83.0.0
+six==1.17.0
+sympy==1.13.1
+threadpoolctl==3.6.0
+tokenizers==0.22.2
+torch==2.5.1+cpu
+tqdm==4.70.0
+transformers==4.57.6
+typing_extensions==4.15.0
+urllib3==2.7.0
+wheel==0.47.0
