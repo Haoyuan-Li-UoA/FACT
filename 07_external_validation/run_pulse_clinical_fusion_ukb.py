@@ -18,13 +18,13 @@ modes on the same locked UKB balanced cohort already used for the UKB PULSE
 ECG-only zero-shot run (400/200 T1, 200/100 T2, 24/12 T3, hard style-4 images;
 see vlm_balanced_three_task_sample_long.csv), so all three PULSE modality
 results are on identical people -- matching the same protocol already used for
-Chengdu (run_pulse_clinical_fusion_chengdu.py) and for the commercial LLMs
+external community (run_pulse_clinical_fusion_external_community.py) and for the commercial LLMs
 (run_commercial_llm_ihd.py), for a fair three-way comparison within UKB Part 1.
 
 PULSE-7B is architecturally LLaVA-based: the <image> token must be present for
 the vision branch to hook in. For 'clinical' (text-only) mode a neutral blank
 placeholder image is fed instead of a real ECG, with an explicit instruction
-to disregard it -- same convention as the Chengdu script.
+to disregard it -- same convention as the external community script.
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from run_commercial_llm_ihd import prepare_ukb, clinical_text  # noqa: E402
 from run_zero_shot_vlm_baseline import parse_scores, SCORE_COLUMNS, PULSE_PATH  # noqa: E402
-from run_pulse_clinical_fusion_chengdu import PulseCustomPromptRunner, build_prompt  # noqa: E402
+from run_pulse_clinical_fusion_external_community import PulseCustomPromptRunner, build_prompt  # noqa: E402
 
 OUT_DIR = ROOT / "ecg-af-prognosis-AAAI-2027/experiments/results/zero_shot_vlm"
 BLANK_IMAGE_PATH = ROOT / "ecg-af-prognosis-AAAI-2027/experiments/baseline_cache/blank_placeholder.png"

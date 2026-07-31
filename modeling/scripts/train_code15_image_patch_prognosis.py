@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -39,7 +40,7 @@ from tqdm.auto import tqdm
 from transformers import CLIPImageProcessor
 
 ROOT = Path(__file__).resolve().parents[2]
-EXT = ROOT.parent / "Peng_Thesis_external_data"
+EXT = Path(os.environ.get("FACT_EXTERNAL_DATA_ROOT", ROOT.parent / "external_data"))
 sys.path.insert(0, str(ROOT))
 
 from modeling.ecdd.patch_heads import build_patch_head  # noqa: E402

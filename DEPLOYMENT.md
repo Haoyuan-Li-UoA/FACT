@@ -96,7 +96,7 @@ Several scripts (`train_ihd_single_task.py`,
 `train_code15_image_patch_prognosis.py`,
 `finetune_code15_patch_on_ukb_prognosis.py`, `eval_external_community.py`)
 import from `modeling.ecdd.*` and `modeling.scripts.*` — a package layout
-that existed in the original monorepo (`Peng_Thesis/modeling` was a symlink
+that existed in the original research repository (`research_repo/modeling` was a symlink
 to `ecg-image-modeling/`) but does not exist in this curated appendix, which
 flattened those modules into `02_clinical_branch/` and `03_ecg_branch/`.
 Running any of the four scripts above failed immediately with
@@ -155,17 +155,17 @@ to check whether the code reproduces the paper's own declared numbers.
 | 7 | `05_fusion/evaluate_multiscore_fusion.py` | Full CLI run, synthetic prediction CSVs for `clinical` + `patch_best` sources across all 4 (disease, task) pairs, α-step 0.05 | **Ran end-to-end**: the validation-selected rule search picked a *different* fusion strategy per task (`alpha_prob` for AF-prevalent, `selective_gate` for AF-incident, `alpha_rank` for IHD-prevalent, `selective_gate` for IHD-incident) — direct, running confirmation of the "structurally distinct first-order fusion strategies, selected per task on the validation set" description in the paper's Methodology and in checklist item 4.2. |
 | 8 | `05_fusion/train_score_fusion_head.py` | Full CLI run, `--mode gated`, same synthetic CSVs, 10 epochs (early-stopped at 4), CPU | **Ran end-to-end**: real gated-MLP training, converged and early-stopped, produced real per-task AUROC/AUPRC and a saved checkpoint. |
 | 9 | `08_evaluation_and_statistics/bootstrap_ci_baseline_metrics.py` | Full CLI run, synthetic 3-model × 171-row prediction file, 500 bootstrap resamples | **Ran end-to-end**, produced a real bootstrap-CI CSV (AUROC/AUPRC with 95% CIs per model). |
-| 10 | `08_evaluation_and_statistics/risk_stratification_vs_rfcl.py` | `tier_table()` / `paired_compare()` called directly on synthetic scores at realistic Chengdu-scale prevalence (n=5,037) | Ran correctly for a moderate-signal score (well-defined fold-enrichment + CI); a strong-signal synthetic score pushed the bottom tercile's event rate to exactly zero, which the code correctly returned as `NaN` rather than crashing (division-by-zero guard). Confirms the Figure 3(b)-producing function is robust to a degenerate edge case, not just the typical one. |
+| 10 | `08_evaluation_and_statistics/risk_stratification_vs_rfcl.py` | `tier_table()` / `paired_compare()` called directly on synthetic scores at realistic external community-scale prevalence (n=5,037) | Ran correctly for a moderate-signal score (well-defined fold-enrichment + CI); a strong-signal synthetic score pushed the bottom tercile's event rate to exactly zero, which the code correctly returned as `NaN` rather than crashing (division-by-zero guard). Confirms the Figure 3(b)-producing function is robust to a degenerate edge case, not just the typical one. |
 | 11 | `08_evaluation_and_statistics/build_formal_prediction_registry.py` | Run against the **real**, already on-disk frozen prediction snapshot (not shipped with this appendix) | **Ran end-to-end and found a real, confirmed problem — see §5 below.** |
 | 12–15 | `06_baselines/rfcl_spec.yaml`, `configs/*.{yaml,json}` | YAML/JSON parse validation only (not executable code) | All parse without error. |
-| 16–19 | `07_external_validation/*.py` (`eval_external_community.py`, `eval_external_community_frozen_fusion.py`, `run_pulse_clinical_fusion_{ukb,chengdu}.py`, `run_zero_shot_vlm_baseline.py`, `run_commercial_llm_ihd.py`) | `--help` / import resolution only | All import cleanly and their CLI parses. Not run end-to-end: they require either a real trained checkpoint + real community embeddings (`eval_external_community*.py`, structurally the same checkpoint-loading path already verified in row 5 above), the ~14GB PULSE-7B/LLaVA model (`run_pulse_clinical_fusion_*.py`, `run_zero_shot_vlm_baseline.py`), or commercial API credentials (`run_commercial_llm_ihd.py`) — all out of scope for this pass. |
+| 16–19 | `07_external_validation/*.py` (`eval_external_community.py`, `eval_external_community_frozen_fusion.py`, `run_pulse_clinical_fusion_{ukb,external_community}.py`, `run_zero_shot_vlm_baseline.py`, `run_commercial_llm_ihd.py`) | `--help` / import resolution only | All import cleanly and their CLI parses. Not run end-to-end: they require either a real trained checkpoint + real community embeddings (`eval_external_community*.py`, structurally the same checkpoint-loading path already verified in row 5 above), the ~14GB PULSE-7B/LLaVA model (`run_pulse_clinical_fusion_*.py`, `run_zero_shot_vlm_baseline.py`), or commercial API credentials (`run_commercial_llm_ihd.py`) — all out of scope for this pass. |
 
 ---
 
 ## 4. What was not run, and exactly why
 
 Full training on the paper's actual data was never attempted, is not the
-point of this exercise, and could not be: UK Biobank, the Chengdu community
+point of this exercise, and could not be: UK Biobank, the external community
 cohort, and the trained checkpoints derived from them are private data
 governed by data-use agreements (see the checklist supplementary material,
 items 3.6/3.7), not shippable with this code appendix. CODE-15% is public
@@ -178,20 +178,20 @@ real local prediction artifacts already present on the development machine.
 
 ---
 
-## 5. Critical finding: a confirmed, unresolved discrepancy in the paper's headline Chengdu Fusion numbers
+## 5. Critical finding: a confirmed, unresolved discrepancy in the paper's headline external community Fusion numbers
 
 Running `08_evaluation_and_statistics/build_formal_prediction_registry.py`
 against the real frozen prediction snapshot on the development machine
 (not against synthetic data) reproduces **10 of the 15 declared Table 1
-cells exactly** (all 9 UKB cells; Chengdu T1 and T2 Clinical). It does
+cells exactly** (all 9 UKB cells; external community T1 and T2 Clinical). It does
 **not** reproduce 4 of the 15:
 
 | Cell | Declared in Table 1 | Recomputed from the current frozen prediction file |
 |---|---:|---:|
-| Chengdu T1 (prevalent IHD), ECG | 0.652 | 0.593 |
-| Chengdu T1 (prevalent IHD), Fusion | **0.735** | **0.677** |
-| Chengdu T2 (5y incident IHD), ECG | 0.682 | 0.581 |
-| Chengdu T2 (5y incident IHD), Fusion | **0.713** | **0.676** |
+| external community T1 (prevalent IHD), ECG | 0.652 | 0.593 |
+| external community T1 (prevalent IHD), Fusion | **0.735** | **0.677** |
+| external community T2 (5y incident IHD), ECG | 0.682 | 0.581 |
+| external community T2 (5y incident IHD), Fusion | **0.713** | **0.676** |
 
 The script itself — not an interpretation layered on top — prints:
 
@@ -202,8 +202,8 @@ WARNING: at least one paper claim is not supported by the frozen predictions.
 This was cross-checked against three further independent prediction files
 (`comparison_predictions/individual/03_..._rank_blend_alpha0.24_...csv`,
 `06_..._rank_blend_alpha0.52_...csv`, and
-`formal_predictions/individual/{12,15}_Chengdu_..._fusion_predictions.csv`);
-all four consistently give ≈0.677 / ≈0.676 for Chengdu Fusion T1/T2, never
+`formal_predictions/individual/{12,15}_external community_..._fusion_predictions.csv`);
+all four consistently give ≈0.677 / ≈0.676 for external community Fusion T1/T2, never
 0.735/0.713. This matches a discrepancy the project's own internal audit had
 already found and recorded (`experiments_setup_supplement_cn.md`, section
 B1) two days before the paper PDF's timestamp, and it does not appear to
@@ -212,7 +212,7 @@ have been resolved since.
 **Why this matters:** 0.735 and 0.713 are not incidental numbers — they are
 the paper's headline deployment-transfer result, restated in the abstract
 ("It is then transferred fully frozen to a real primary-care cohort in
-Chengdu ... it still reaches 73.5% and 71.3%"). As currently checked, the
+external community ... it still reaches 73.5% and 71.3%"). As currently checked, the
 frozen prediction artifacts on disk support a fusion transfer result of
 ≈67.7% / ≈67.6%, not 73.5% / 71.3%. Both numbers still exceed the paper's
 own baselines and the 70% clinical-relevance threshold on the *clinical*
@@ -224,7 +224,7 @@ claim — is not currently reproducible from the available prediction files.
    (if one exists and the currently-registered file is simply stale), or
 2. Correcting Table 1, the abstract, and the RQ2/RQ3 discussion to the
    number that the frozen predictions actually support, or
-3. Rerunning the Chengdu fusion evaluation from scratch and re-locking a
+3. Rerunning the external community fusion evaluation from scratch and re-locking a
    verified number.
 
 This is flagged with equal prominence in the header comments of
@@ -239,7 +239,7 @@ A follow-up check computed the Figure 3(a)/RQ3 fixed-budget-capture counts
 directly from the **exact same** `fusion_score` column in the same file that
 gives AUROC=0.677 (not 0.735):
 
-| Budget | Recomputed capture (from the file giving AUROC=0.677) | Paper's stated capture (Chengdu T1) |
+| Budget | Recomputed capture (from the file giving AUROC=0.677) | Paper's stated capture (external community T1) |
 |---|---:|---:|
 | 1% (k=50) | 5 | 5 |
 | 5% (k=252) | 17 | 17 |
@@ -264,12 +264,12 @@ plausibly only touches the AUROC entries in Table 1 (and the "73.5%"/"71.3%"
 wording in the abstract), not the capture-count/enrichment claims built on
 top of the same file.
 
-### 5.2 A second, smaller AUROC discrepancy: the Chengdu RF-CL "guideline score" baseline
+### 5.2 A second, smaller AUROC discrepancy: the external community RF-CL "guideline score" baseline
 
 Recomputing AUROC directly from
-`rfcl_sensitivity_chengdu/predictions_full_cohort.csv` (the RF-CL proxy
+`rfcl_sensitivity_external_community/predictions_full_cohort.csv` (the RF-CL proxy
 baseline, not a FACT branch) gives **0.631**, not the 0.653 declared in
-Table 1 for "Guideline score" on Chengdu T1. This file also has n=5,038 rows
+Table 1 for "Guideline score" on external community T1. This file also has n=5,038 rows
 (the fusion file has 5,037 — a 1-row difference). Capture counts partially
 reproduce: at 1% and 5% budget they match the paper exactly (2 and 10
 cases), but at 10% budget this file gives 18 captured vs. the paper's stated

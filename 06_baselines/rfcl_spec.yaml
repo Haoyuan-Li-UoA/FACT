@@ -4,7 +4,7 @@
 #   (Vrints et al. 2024) ... Guideline score (RF-CL, SCORE2, SMART for T1,
 #   T2, T3), reported in proxy form." This file is the audited, citation-
 #   traced numerical specification of RF-CL used to compute the T1 column of
-#   the "Guideline score" row in Table 1 (72.4% UKB / 65.3% Chengdu).
+#   the "Guideline score" row in Table 1 (72.4% UKB / 65.3% external community).
 # =============================================================================
 #
 # Audited specification of the Risk Factor-weighted Clinical Likelihood model.

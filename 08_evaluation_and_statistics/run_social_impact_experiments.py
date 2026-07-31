@@ -3,7 +3,7 @@
 # AAAI 2027 code appendix -- "Facing the FACTs for Primary Cardiac Care"
 # Paper section : Results and Discussion, RQ3, "Fixed-budget capture" --
 #                 "true positives captured within the top-X% list" (Figure
-#                 3(a)), evaluated on Chengdu ("the Chengdu cohort is closest
+#                 3(a)), evaluated on external community ("the external community cohort is closest
 #                 to reality: complete, unbalanced, and with a prevalence
 #                 matching an actual community").
 # Scope caveat  : this script ALSO computes calibration (Brier/ECE/O-E ratio)
@@ -14,7 +14,7 @@
 #                 for full transparency about what this script computes.
 # Checklist ref : 4.9 (fixed-budget-capture metric definition/motivation).
 # =============================================================================
-"""Evaluate fixed referral budgets, calibration, and decision curves in Chengdu.
+"""Evaluate fixed referral budgets, calibration, and decision curves in external community.
 
 The UKB-trained clinical, ECG, and rank-fusion models remain frozen.  Local
 intercept recalibration is evaluated with stratified out-of-fold predictions so
@@ -47,7 +47,7 @@ from sklearn.model_selection import StratifiedKFold
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "ecg-af-prognosis-AAAI-2027/experiments/results"
 FUSION_DIR = RESULTS / "community_frozen_fusion"
-RFCL_PRED = RESULTS / "rfcl_sensitivity_chengdu/predictions_full_cohort.csv"
+RFCL_PRED = RESULTS / "rfcl_sensitivity_external_community/predictions_full_cohort.csv"
 DEFAULT_OUT = RESULTS / "social_impact"
 SEED = 20260717
 EPS = 1e-6
@@ -282,7 +282,7 @@ def save_budget_plot(data: pd.DataFrame, task: str, out: Path) -> None:
 def save_calibration_plot(bins: pd.DataFrame, task: str, out: Path) -> None:
     sub = bins[(bins.task == task) & (bins.model == "临床+ECG融合")]
     fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.2))
-    for ax, variant, title in zip(axes, ["UKB冻结输出", "成都截距重校准（OOF）"], ["冻结输出", "截距重校准（OOF）"]):
+    for ax, variant, title in zip(axes, ["UKB冻结输出", "外部社区截距重校准（OOF）"], ["冻结输出", "截距重校准（OOF）"]):
         part = sub[sub.variant == variant]
         ax.plot(part.mean_predicted_risk, part.observed_rate, "o-", label="融合模型")
         limit = max(0.05, float(max(part.mean_predicted_risk.max(), part.observed_rate.max()) * 1.1))
@@ -299,7 +299,7 @@ def save_calibration_plot(bins: pd.DataFrame, task: str, out: Path) -> None:
 def save_dca_plot(dca: pd.DataFrame, task: str, out: Path) -> None:
     sub = dca[dca.task == task]
     fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.2), sharey=True)
-    for ax, variant, title in zip(axes, ["UKB冻结输出", "成都截距重校准（OOF）"], ["冻结输出", "截距重校准（OOF）"]):
+    for ax, variant, title in zip(axes, ["UKB冻结输出", "外部社区截距重校准（OOF）"], ["冻结输出", "截距重校准（OOF）"]):
         for model in ["纯临床", "纯ECG", "临床+ECG融合"]:
             part = sub[(sub.variant == variant) & (sub.model == model)]
             ax.plot(part.threshold * 100, part.net_true_positives_per_100, label=model)
@@ -317,12 +317,12 @@ def save_dca_plot(dca: pd.DataFrame, task: str, out: Path) -> None:
 
 def build_report(out_dir: Path, budget: pd.DataFrame, cal: pd.DataFrame, dca_summary: pd.DataFrame) -> None:
     lines = [
-        "# 成都真实社区队列：社会影响力实验", "",
+        "# 外部社区真实社区队列：社会影响力实验", "",
         "## 设计边界", "",
-        "- T1评估既往/当前IHD；T2在排除既往IHD后评估严格5年新发IHD。成都没有T3死亡结局。",
-        "- 临床、ECG和融合模型均在UKB训练并冻结；固定预算实验没有按成都结局选择模型或受试者。",
+        "- T1评估既往/当前IHD；T2在排除既往IHD后评估严格5年新发IHD。外部社区没有T3死亡结局。",
+        "- 临床、ECG和融合模型均在UKB训练并冻结；固定预算实验没有按外部社区结局选择模型或受试者。",
         "- RF-CL缺少症状、早发CAD家族史和诊断级血脂异常，正文使用保守参考情景，另给出12种假设的敏感性范围；不得称为完整RF-CL。",
-        "- 成都截距重校准使用5折分层交叉拟合；每人的重校准概率来自未使用其本人结局拟合的截距。它是本地适配结果，与完全冻结外部验证分开报告。", "",
+        "- 外部社区截距重校准使用5折分层交叉拟合；每人的重校准概率来自未使用其本人结局拟合的截距。它是本地适配结果，与完全冻结外部验证分开报告。", "",
         "## 实验1：固定转诊/随访预算", "",
     ]
     for task, spec in TASKS.items():
@@ -344,7 +344,7 @@ def build_report(out_dir: Path, budget: pd.DataFrame, cal: pd.DataFrame, dca_sum
             )
         lines.append("")
 
-    lines += ["## 实验2：校准", "", "融合分数是UKB冻结后的排序分数，尤其rank融合本来就不是经过成都校准的绝对概率；因此冻结版校准用于显示直接部署风险，截距重校准版用于显示最小本地适配后的概率表现。", "", "| 任务 | 版本 | AUROC | 平均预测风险 | 实际发生率 | O/E | Brier | ECE | 校准截距 | 校准斜率 |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    lines += ["## 实验2：校准", "", "融合分数是UKB冻结后的排序分数，尤其rank融合本来就不是经过外部社区校准的绝对概率；因此冻结版校准用于显示直接部署风险，截距重校准版用于显示最小本地适配后的概率表现。", "", "| 任务 | 版本 | AUROC | 平均预测风险 | 实际发生率 | O/E | Brier | ECE | 校准截距 | 校准斜率 |", "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
     fusion_cal = cal[cal.model == "临床+ECG融合"]
     for _, r in fusion_cal.iterrows():
         lines.append(
@@ -352,13 +352,13 @@ def build_report(out_dir: Path, budget: pd.DataFrame, cal: pd.DataFrame, dca_sum
             f"{r.observed_rate*100:.2f}% | {r.observed_expected_ratio:.3f} | {r.brier:.4f} | "
             f"{r.ece_10_equal_frequency:.4f} | {r.calibration_intercept:.3f} | {r.calibration_slope:.3f} |"
         )
-    lines += ["", "截距重校准保留每个交叉验证折内的排序；由于各折截距略有不同，合并后的AUROC可出现约0.001的轻微波动。它主要修正整体风险水平，不能自动修复校准斜率。", "", "## 实验2：决策曲线分析", "", "下表在预设基层相关阈值给出融合模型净收益；单位为每100人净真阳性当量。正值且高于“全部干预”和“均不干预”才表示该阈值下有决策价值。", "", "冻结rank融合分数并非绝对风险，冻结版DCA只用于显示未经本地校准直接套用阈值的后果，不能当作可直接部署的概率阈值分析；成都截距重校准版才具有相应的本地绝对风险含义。", "", "| 任务 | 阈值 | 冻结融合 | 截距重校准融合 | 全部干预 | 均不干预 |", "|---|---:|---:|---:|---:|---:|"]
+    lines += ["", "截距重校准保留每个交叉验证折内的排序；由于各折截距略有不同，合并后的AUROC可出现约0.001的轻微波动。它主要修正整体风险水平，不能自动修复校准斜率。", "", "## 实验2：决策曲线分析", "", "下表在预设基层相关阈值给出融合模型净收益；单位为每100人净真阳性当量。正值且高于“全部干预”和“均不干预”才表示该阈值下有决策价值。", "", "冻结rank融合分数并非绝对风险，冻结版DCA只用于显示未经本地校准直接套用阈值的后果，不能当作可直接部署的概率阈值分析；外部社区截距重校准版才具有相应的本地绝对风险含义。", "", "| 任务 | 阈值 | 冻结融合 | 截距重校准融合 | 全部干预 | 均不干预 |", "|---|---:|---:|---:|---:|---:|"]
     for _, r in dca_summary.iterrows():
         lines.append(
             f"| {TASKS[r.task]['cn']} | {r.threshold*100:.1f}% | {r.frozen_fusion_net_tp100:.3f} | "
             f"{r.recal_fusion_net_tp100:.3f} | {r.treat_all_net_tp100:.3f} | 0.000 |"
         )
-    lines += ["", "## 解释限制", "", "- T1只有88例阳性，T2只有33例阳性；Top-1%和高阈值DCA的离散性较大。", "- 截距重校准使用成都结局，属于最小本地适配，不再是完全冻结的外部验证。正式部署前仍需独立时间段或独立社区验证。", "- DCA依赖阈值概率的临床含义；当前阈值区间根据成都事件率预设，最终应由基层转诊成本、漏诊代价和可用资源共同确定。", "", "完整CSV和图位于本目录。", ""]
+    lines += ["", "## 解释限制", "", "- T1只有88例阳性，T2只有33例阳性；Top-1%和高阈值DCA的离散性较大。", "- 截距重校准使用外部社区结局，属于最小本地适配，不再是完全冻结的外部验证。正式部署前仍需独立时间段或独立社区验证。", "- DCA依赖阈值概率的临床含义；当前阈值区间根据外部社区事件率预设，最终应由基层转诊成本、漏诊代价和可用资源共同确定。", "", "完整CSV和图位于本目录。", ""]
     (out_dir / "社会影响力实验报告_中文.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -387,7 +387,7 @@ def main() -> None:
         for i, (model, raw) in enumerate(raw_scores.items()):
             frozen = np.clip(raw, EPS, 1 - EPS)
             recal, intercepts = crossfit_intercept(y, frozen, args.folds, args.seed + i)
-            for variant, prob in [("UKB冻结输出", frozen), ("成都截距重校准（OOF）", recal)]:
+            for variant, prob in [("UKB冻结输出", frozen), ("外部社区截距重校准（OOF）", recal)]:
                 probabilities[(model, variant)] = prob
                 calibration_rows.append(calibration_metrics(task, model, variant, y, prob))
                 bin_rows.extend(calibration_bins(task, model, variant, y, prob))
@@ -420,7 +420,7 @@ def main() -> None:
             summary_rows.append({
                 "task": task, "threshold": threshold,
                 "frozen_fusion_net_tp100": value("临床+ECG融合", "UKB冻结输出"),
-                "recal_fusion_net_tp100": value("临床+ECG融合", "成都截距重校准（OOF）"),
+                "recal_fusion_net_tp100": value("临床+ECG融合", "外部社区截距重校准（OOF）"),
                 "treat_all_net_tp100": value("全部干预", "reference"),
             })
     dca_summary = pd.DataFrame(summary_rows)
@@ -437,7 +437,7 @@ def main() -> None:
         "fixed_budget_rule": "floor(N * percentage); score ties broken by outcome-independent SHA256(ecg_id, seed)",
         "rfcl_primary": "family absent, dyslipidaemia absent, symptom 0-1 proxy",
         "recalibration": "5-fold stratified out-of-fold intercept-only logistic offset",
-        "chengdu_T3": "not available; no surrogate substituted",
+        "external_community_T3": "not available; no surrogate substituted",
         "inputs": {task: str(spec["pred"]) for task, spec in TASKS.items()},
     }
     (args.out_dir / "experiment_config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")

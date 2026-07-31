@@ -3,8 +3,8 @@
 # AAAI 2027 code appendix -- "Facing the FACTs for Primary Cardiac Care"
 # Inclusion reason (NOT a paper-corresponding script on its own): included
 # only because run_pulse_clinical_fusion_ukb.py and
-# run_pulse_clinical_fusion_chengdu.py import shared cohort/prompt-text
-# helpers from it (prepare_ukb, prepare_chengdu, clinical_text, FEATURES).
+# run_pulse_clinical_fusion_external_community.py import shared cohort/prompt-text
+# helpers from it (prepare_ukb, prepare_external_community, clinical_text, FEATURES).
 # This script's OWN headline results -- zero-shot Claude/Gemini/GPT-5.5
 # baselines -- are NOT reported in the submitted 9-page paper (see
 # ../README.md, "Scope: what is and is not included"). Kept unmodified so the
@@ -82,7 +82,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
     p.add_argument("--build-only", action="store_true")
     p.add_argument("--providers", nargs="*", choices=["anthropic", "google", "openai"])
-    p.add_argument("--cohorts", nargs="+", choices=["UKB", "Chengdu"], default=["UKB"])
+    p.add_argument("--cohorts", nargs="+", choices=["UKB", "external community"], default=["UKB"])
     p.add_argument("--overwrite-cache", action="store_true")
     p.add_argument(
         "--retry-failed", action="store_true",
@@ -144,12 +144,12 @@ def prepare_ukb() -> pd.DataFrame:
     return out.drop(columns=["eid"])
 
 
-def prepare_chengdu() -> pd.DataFrame:
+def prepare_external_community() -> pd.DataFrame:
     labels = pd.read_csv(CD_LABELS)
     clinical = pd.read_csv(CD_CLINICAL)
     # The shared clinical file also contains a few duplicate Songjiang IDs;
     # they are outside this two-community label cohort. Restrict first so the
-    # merge invariant describes the actual Chengdu benchmark.
+    # merge invariant describes the actual external community benchmark.
     clinical = clinical[clinical["ecg_id"].isin(labels["ecg_id"])].drop_duplicates("ecg_id")
     merged = labels.merge(clinical, on="ecg_id", how="inner", validate="one_to_one")
     merged = merged[merged["has_ecg"].eq(True)].copy()
@@ -167,7 +167,7 @@ def prepare_chengdu() -> pd.DataFrame:
         part["image"] = part["ecg_png_path"]
         rows.append(part[["ecg_id", "label", "image", "task", *FEATURES]])
     out = pd.concat(rows, ignore_index=True)
-    out["cohort"] = "Chengdu"
+    out["cohort"] = "external community"
     out["source_id"] = out["ecg_id"].astype(str)
     return out.drop(columns=["ecg_id"])
 
@@ -175,7 +175,7 @@ def prepare_chengdu() -> pd.DataFrame:
 def sample_balanced(frame: pd.DataFrame, per_class: int, seed: int) -> pd.DataFrame:
     chunks = []
     task_order = ["T1_prevalent", "T2_incident_strict", "T3_IHD_death_5y"]
-    for cohort in ["UKB", "Chengdu"]:
+    for cohort in ["UKB", "external community"]:
         for task in task_order:
             subset = frame[(frame["cohort"] == cohort) & (frame["task"] == task)].copy()
             if subset.empty:
@@ -198,7 +198,7 @@ def write_sample(out_dir: Path, config: dict) -> pd.DataFrame:
     sample_path = out_dir / "locked_balanced_sample.csv"
     if sample_path.exists():
         return pd.read_csv(sample_path)
-    all_rows = pd.concat([prepare_ukb(), prepare_chengdu()], ignore_index=True)
+    all_rows = pd.concat([prepare_ukb(), prepare_external_community()], ignore_index=True)
     sample = sample_balanced(all_rows, int(config["cases_per_class"]), int(config["sampling_seed"]))
     sample.to_csv(sample_path, index=False)
     audit = {
@@ -207,7 +207,7 @@ def write_sample(out_dir: Path, config: dict) -> pd.DataFrame:
         "sampling_before_api_inference": True,
         "outcome_used_for_balancing_only": True,
         "identifiers_sent_to_api": False,
-        "chengdu_T3_status": "not evaluable: no IHD-to-5-year-death endpoint available",
+        "external_community_T3_status": "not evaluable: no IHD-to-5-year-death endpoint available",
         "counts": sample.groupby(["cohort", "task", "label"]).size().rename("n").reset_index().to_dict("records"),
     }
     (out_dir / "sample_audit.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
@@ -496,10 +496,10 @@ def evaluate(predictions: pd.DataFrame, sample: pd.DataFrame, config: dict, out_
     metrics = pd.DataFrame(rows)
     metrics.to_csv(out_dir / "metrics.csv", index=False)
     unavailable = []
-    if "Chengdu" in set(sample["cohort"]):
+    if "external community" in set(sample["cohort"]):
         unavailable.append({
-            "cohort": "Chengdu", "task": "T3_IHD_death_5y", "status": "not_evaluable",
-            "reason": "No IHD-to-5-year-death endpoint is present in the supplied Chengdu data.",
+            "cohort": "external community", "task": "T3_IHD_death_5y", "status": "not_evaluable",
+            "reason": "No IHD-to-5-year-death endpoint is present in the supplied external community data.",
         })
     payload = {"protocol": config, "unavailable_endpoints": unavailable, "metrics": metrics.to_dict("records")}
     (out_dir / "metrics.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
@@ -530,8 +530,8 @@ def write_report(metrics: pd.DataFrame, sample: pd.DataFrame, config: dict, out_
     for (cohort, task, model), group in metrics.groupby(["cohort", "task", "model"], sort=True):
         vals = {r["modality"]: fmt_metric(r) for _, r in group.iterrows()}
         lines.append(f"| {cohort} | {task_cn[task]} | {model} | {vals.get('clinical', '—')} | {vals.get('ecg', '—')} | {vals.get('clinical_ecg', '—')} |")
-    if "Chengdu" in set(sample["cohort"]):
-        lines.append("| Chengdu | IHD 后 5 年死亡 | 全部模型 | 不可评估 | 不可评估 | 不可评估 |")
+    if "external community" in set(sample["cohort"]):
+        lines.append("| external community | IHD 后 5 年死亡 | 全部模型 | 不可评估 | 不可评估 | 不可评估 |")
     lines += [
         "", "## 结果边界", "",
         "- 每格仅 20 例（10 阳性、10 阴性），置信区间很宽；这是 API 可行性/排序能力试验，不能作为稳定的外部验证结论。",
@@ -541,10 +541,10 @@ def write_report(metrics: pd.DataFrame, sample: pd.DataFrame, config: dict, out_
         "",
         "## 使用模型", "",
     ]
-    if "Chengdu" in set(sample["cohort"]):
+    if "external community" in set(sample["cohort"]):
         lines.insert(
             lines.index("## 使用模型") - 1,
-            "- UKB 的吸烟变量为从不/既往/当前三级；成都为否/是二级，跨队列比较需注意定义差异。",
+            "- UKB 的吸烟变量为从不/既往/当前三级；外部社区为否/是二级，跨队列比较需注意定义差异。",
         )
     for provider, model in config["models"].items():
         lines.append(f"- {provider}: `{model}`")

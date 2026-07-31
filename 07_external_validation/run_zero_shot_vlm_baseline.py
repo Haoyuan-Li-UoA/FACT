@@ -2,7 +2,7 @@
 # =============================================================================
 # AAAI 2027 code appendix -- "Facing the FACTs for Primary Cardiac Care"
 # Inclusion reason: run_pulse_clinical_fusion_ukb.py and
-# run_pulse_clinical_fusion_chengdu.py import parse_scores/SCORE_COLUMNS/
+# run_pulse_clinical_fusion_external_community.py import parse_scores/SCORE_COLUMNS/
 # PULSE_PATH from this module. It also independently implements the local
 # (non-commercial) zero-shot VLM scoring path -- including PULSE-7B -- that
 # produces the "PULSE-7B (ECG-only, zero-shot)" row of Table 1 and the
@@ -66,7 +66,7 @@ OUTPUT_COLUMNS = [
 def image_rows(image_dir: Path, limit: int) -> list[tuple[str, Path]]:
     """Return (id, path) pairs. UKB style4 cache files are named
     '<numeric eid>_<date>_...jpg' -- the leading eid is used as id. Community
-    (Chengdu) files are named '<ecg_id>.png' with no numeric prefix -- the
+    (external community) files are named '<ecg_id>.png' with no numeric prefix -- the
     full stem is used as id instead. Both id styles are plain strings so
     downstream code does not need to know which cohort it is looking at."""
     rows = []

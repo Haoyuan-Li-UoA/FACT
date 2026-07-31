@@ -23,7 +23,7 @@ of the verified environment.
 submission:** running `08_evaluation_and_statistics/
 build_formal_prediction_registry.py` against the real frozen prediction
 files (already on the development machine, not shipped here) shows that
-Table 1's headline Chengdu Fusion numbers — 0.735 (T1) and 0.713 (T2),
+Table 1's headline external community Fusion numbers — 0.735 (T1) and 0.713 (T2),
 restated in the abstract — do **not** reproduce from any currently
 available prediction file; all of them consistently give ≈0.677/≈0.676
 instead. The registry script itself prints a warning to this effect. See
@@ -61,14 +61,14 @@ because of the former, with the latter flagged in its header comment.)
 | `04_prognosis_branch_t3/` | CODE-15%→UKB two-stage prognosis transfer | FACT-ECG prognosis branch E_ecg^prog; UKB T3 row of Table 1 |
 | `05_fusion/` | Score-level fusion (first-order bank + meta-learner + gated MLP) | FACT-Fusion, Methodology; Fusion columns of Table 1/3 |
 | `06_baselines/` | RF-CL guideline-score specification | Table 1 "Guideline score" row, T1 column |
-| `07_external_validation/` | Chengdu frozen inference; PULSE-7B zero-shot baseline (`run_zero_shot_vlm_baseline.py`, plus its structural dependencies `run_commercial_llm_ihd.py` and the UKB/Chengdu clinical+ECG mode drivers) | RQ2 (Table 1 Chengdu rows); Table 1/Figure 3 "PULSE-7B" rows |
+| `07_external_validation/` | external community frozen inference; PULSE-7B zero-shot baseline (`run_zero_shot_vlm_baseline.py`, plus its structural dependencies `run_commercial_llm_ihd.py` and the UKB/external community clinical+ECG mode drivers) | RQ2 (Table 1 external community rows); Table 1/Figure 3 "PULSE-7B" rows |
 | `08_evaluation_and_statistics/` | Prediction registry, bootstrap CI, risk enrichment | Table 1 provenance; Figure 3(b); Checklist 4.10–4.12 |
 | `configs/` | Shared pipeline configuration | Data-split and architecture defaults referenced throughout |
 | `../modeling/` (one level up, sibling of `code/`) | `modeling.ecdd.*` / `modeling.scripts.*` package shim | Required by several `03_ecg_branch/`/`04_prognosis_branch_t3/`/`07_external_validation/` scripts that import this exact module path; see `DEPLOYMENT.md` §2 for why it exists and how it's built (symlinks back into `code/` plus three small supporting modules). |
 
 Two files in `07_external_validation/` — `run_commercial_llm_ihd.py` and
 `run_zero_shot_vlm_baseline.py` — are included only because
-`run_pulse_clinical_fusion_ukb.py`/`run_pulse_clinical_fusion_chengdu.py`
+`run_pulse_clinical_fusion_ukb.py`/`run_pulse_clinical_fusion_external_community.py`
 import shared helper functions from them; their own headline outputs
 (commercial LLM baselines) are excluded from this paper per the Scope rules
 below. See their own header comments for the exact distinction.
@@ -100,15 +100,17 @@ instead of IHD labels:
 
 ## Anonymized paths
 
-Two files in this directory had a hardcoded local absolute filesystem path
-(revealing a machine/user identifier). Both now use an environment variable
-with a relative default, or a placeholder, so the code is runnable from a
-repository checkout without exposing the original path:
+Several files in this directory had hardcoded development filesystem paths
+or project names. They now use an environment variable with a relative
+default, or neutral placeholders, so the code is runnable from a repository
+checkout without exposing the original path:
 
 | File | Replaced with |
 |---|---|
+| `01_preprocessing/ecg_image_rendering.py` | `FACT_EXTERNAL_DATA_ROOT` env var (relative default) |
+| `04_prognosis_branch_t3/train_code15_image_patch_prognosis.py` | `FACT_EXTERNAL_DATA_ROOT` env var (relative default) |
 | `08_evaluation_and_statistics/risk_stratification_vs_rfcl.py` | `FACT_RESULTS_ROOT` env var (relative default) |
-| `configs/default.yaml` | `<PROJECT_ROOT>` / `<EXTERNAL_DATA_ROOT>` placeholders |
+| `configs/default.yaml` | `<PROJECT_ROOT>` / `<EXTERNAL_DATA_ROOT>` placeholders and neutral relative paths |
 
 Three further files with the same issue (a China-PAR evaluation script, an
 NRI/IDI script, a calibration/DCA figure script) were sanitized during the

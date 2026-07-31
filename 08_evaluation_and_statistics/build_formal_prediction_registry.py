@@ -3,23 +3,23 @@
 # AAAI 2027 code appendix -- "Facing the FACTs for Primary Cardiac Care"
 # Paper section : Table 1 in full -- this script is the canonical, SHA-256-
 #                 checksummed registry that maps every one of Table 1's 15
-#                 UKB+Chengdu Clinical/ECG/Fusion cells (PAPER_AUROC dict
+#                 UKB+external community Clinical/ECG/Fusion cells (PAPER_AUROC dict
 #                 below) to the exact frozen per-subject prediction file that
 #                 produced it, with model names matching Table 1's captions
 #                 exactly (e.g. "2-stage_score_stacking", "validation-
 #                 selected_rank_blend").
-# Coverage note : this registry currently covers IHD (T1/T2/T3, UKB+Chengdu)
+# Coverage note : this registry currently covers IHD (T1/T2/T3, UKB+external community)
 #                 only. The AF appendix experiment (Table 3) does not yet
 #                 have an equivalent registry script -- see the
 #                 reproducibility-checklist supplementary material, Appendix
 #                 A, for the independent recomputation done in its place.
 # Checklist ref : 4.4/4.10/4.13 (single source of truth for every reported
-#                 UKB/Chengdu IHD number and its provenance).
+#                 UKB/external community IHD number and its provenance).
 # VERIFIED BY ACTUALLY RUNNING THIS SCRIPT (see ../../DEPLOYMENT.md): 10 of
-# its 15 declared cells reproduce (all 9 UKB cells; Chengdu T1/T2 clinical).
-# 4 of its 15 declared cells DO NOT reproduce: Chengdu T1 ecg (declared
-# 0.652, recomputed 0.593), Chengdu T1 fusion (declared 0.735, recomputed
-# 0.677), Chengdu T2 ecg (declared 0.682, recomputed 0.581), Chengdu T2
+# its 15 declared cells reproduce (all 9 UKB cells; external community T1/T2 clinical).
+# 4 of its 15 declared cells DO NOT reproduce: external community T1 ecg (declared
+# 0.652, recomputed 0.593), external community T1 fusion (declared 0.735, recomputed
+# 0.677), external community T2 ecg (declared 0.682, recomputed 0.581), external community T2
 # fusion (declared 0.713, recomputed 0.676). Running this script prints
 # "WARNING: at least one paper claim is not supported by the frozen
 # predictions" -- this is the script's own, self-reported audit result, not
@@ -68,12 +68,12 @@ PAPER_AUROC = {
     ("UKB", "T3_IHD_death_5y", "clinical"): 0.835,
     ("UKB", "T3_IHD_death_5y", "ecg"): 0.757,
     ("UKB", "T3_IHD_death_5y", "fusion"): 0.854,
-    ("Chengdu", "T1_prevalent", "clinical"): 0.656,
-    ("Chengdu", "T1_prevalent", "ecg"): 0.652,
-    ("Chengdu", "T1_prevalent", "fusion"): 0.735,
-    ("Chengdu", "T2_incident_strict", "clinical"): 0.687,
-    ("Chengdu", "T2_incident_strict", "ecg"): 0.682,
-    ("Chengdu", "T2_incident_strict", "fusion"): 0.713,
+    ("external community", "T1_prevalent", "clinical"): 0.656,
+    ("external community", "T1_prevalent", "ecg"): 0.652,
+    ("external community", "T1_prevalent", "fusion"): 0.735,
+    ("external community", "T2_incident_strict", "clinical"): 0.687,
+    ("external community", "T2_incident_strict", "ecg"): 0.682,
+    ("external community", "T2_incident_strict", "fusion"): 0.713,
 }
 
 MODEL_NAMES = {
@@ -86,12 +86,12 @@ MODEL_NAMES = {
     ("UKB", "T3_IHD_death_5y", "clinical"): "Clinical_Set-MAE_time-anchor",
     ("UKB", "T3_IHD_death_5y", "ecg"): "CODE15pretrain_UKBfinetune",
     ("UKB", "T3_IHD_death_5y", "fusion"): "logit_blend_beta0.35",
-    ("Chengdu", "T1_prevalent", "clinical"): "Clinical_Set-MAE_frozen",
-    ("Chengdu", "T1_prevalent", "ecg"): "PULSE_CNN2_head_frozen",
-    ("Chengdu", "T1_prevalent", "fusion"): "rank_blend_alpha0.24",
-    ("Chengdu", "T2_incident_strict", "clinical"): "Clinical_Set-MAE_frozen",
-    ("Chengdu", "T2_incident_strict", "ecg"): "PULSE_multitask_ECG_frozen",
-    ("Chengdu", "T2_incident_strict", "fusion"): "rank_blend_alpha0.52",
+    ("external community", "T1_prevalent", "clinical"): "Clinical_Set-MAE_frozen",
+    ("external community", "T1_prevalent", "ecg"): "PULSE_CNN2_head_frozen",
+    ("external community", "T1_prevalent", "fusion"): "rank_blend_alpha0.24",
+    ("external community", "T2_incident_strict", "clinical"): "Clinical_Set-MAE_frozen",
+    ("external community", "T2_incident_strict", "ecg"): "PULSE_multitask_ECG_frozen",
+    ("external community", "T2_incident_strict", "fusion"): "rank_blend_alpha0.52",
 }
 
 FILE_ORDER = [
@@ -104,12 +104,12 @@ FILE_ORDER = [
     ("UKB", "T3_IHD_death_5y", "clinical"),
     ("UKB", "T3_IHD_death_5y", "ecg"),
     ("UKB", "T3_IHD_death_5y", "fusion"),
-    ("Chengdu", "T1_prevalent", "clinical"),
-    ("Chengdu", "T1_prevalent", "ecg"),
-    ("Chengdu", "T1_prevalent", "fusion"),
-    ("Chengdu", "T2_incident_strict", "clinical"),
-    ("Chengdu", "T2_incident_strict", "ecg"),
-    ("Chengdu", "T2_incident_strict", "fusion"),
+    ("external community", "T1_prevalent", "clinical"),
+    ("external community", "T1_prevalent", "ecg"),
+    ("external community", "T1_prevalent", "fusion"),
+    ("external community", "T2_incident_strict", "clinical"),
+    ("external community", "T2_incident_strict", "ecg"),
+    ("external community", "T2_incident_strict", "fusion"),
 ]
 
 
@@ -248,7 +248,7 @@ def load_ukb_t3() -> list[pd.DataFrame]:
     return frames
 
 
-def load_chengdu() -> list[pd.DataFrame]:
+def load_external_community() -> list[pd.DataFrame]:
     frames = []
     specs = [
         (
@@ -278,7 +278,7 @@ def load_chengdu() -> list[pd.DataFrame]:
             frames.append(
                 canonical(
                     raw,
-                    cohort="Chengdu",
+                    cohort="external community",
                     task=task,
                     modality=modality,
                     source=source,
@@ -294,7 +294,7 @@ def load_chengdu() -> list[pd.DataFrame]:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     registry = pd.concat(
-        load_ukb_t1() + load_ukb_t2() + load_ukb_t3() + load_chengdu(),
+        load_ukb_t1() + load_ukb_t2() + load_ukb_t3() + load_external_community(),
         ignore_index=True,
     )
     registry = registry.sort_values(

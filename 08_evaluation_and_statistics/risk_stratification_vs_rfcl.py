@@ -4,7 +4,7 @@
 # Paper section : Results and Discussion, RQ3, "Risk enrichment" -- "the ratio
 #                 of observed event rates between the highest-risk 5% group
 #                 and the lowest-risk tercile" (Experimental design), plotted
-#                 in Figure 3(b) with bootstrap 95% CIs (e.g. Chengdu T1:
+#                 in Figure 3(b) with bootstrap 95% CIs (e.g. external community T1:
 #                 8.7-fold). The `top5pct_vs_healthy_tier["fold"]` output of
 #                 tier_table(), with bootstrap_ratio_ci() for its CI, IS that
 #                 exact Figure 3(b) quantity.
@@ -16,10 +16,10 @@
 #                 4.11/4.12 (bootstrap CI on the fold-enrichment estimate).
 # =============================================================================
 """Three-tier risk stratification, fusion model vs RF-CL reference-scenario
-proxy, on the frozen Chengdu external-validation cohort.
+proxy, on the frozen external community external-validation cohort.
 
 Both scores are frozen (fusion alpha locked from UKB validation only; RF-CL
-proxy is the pre-existing conservative reference scenario). Chengdu labels
+proxy is the pre-existing conservative reference scenario). external community labels
 are used only for computing observed event rates per tier -- never for
 fitting or selecting anything. Tiers are defined by within-model tertiles so
 each model gets an equal-sized low/mid/high split of the same population.
@@ -38,7 +38,7 @@ import pandas as pd
 # the repository root (the relative default below then resolves correctly).
 ROOT = Path(os.environ.get("FACT_RESULTS_ROOT", "ecg-af-prognosis-AAAI-2027/experiments/results"))
 FUSION_PRED = ROOT / "community_frozen_fusion/ukb_frozen_setmae_ecg_rank_fusion_prevalent_predictions.csv"
-RFCL_PRED = ROOT / "rfcl_sensitivity_chengdu/predictions_full_cohort.csv"
+RFCL_PRED = ROOT / "rfcl_sensitivity_external_community/predictions_full_cohort.csv"
 RFCL_REFERENCE_COL = "family_0_dyslip_0_symptom_0_1_score"
 PULSE_PRED = ROOT / "zero_shot_vlm/pulse_community_t1_full_clinical_ecg_predictions.csv"
 PULSE_SCORE_COL = "t1_current_ihd"

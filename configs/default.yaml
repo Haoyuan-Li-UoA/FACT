@@ -30,8 +30,8 @@ inputs:
   ecg_clinical_csv: ukb_clincial_data_clean/ukb_ecg_clinical_labels.csv
   full_clinical_csv: ukb_clincial_data_clean/ukb_full_disease_cohort.csv
   raw_clinical_features_csv: ukb_all/clinical_features_raw.csv
-  ecg_image_manifest: ../Peng_Thesis_external_data/ecg_images_hq_balanced20k/manifest.csv
-  ecg_image_dir: ../Peng_Thesis_external_data/ecg_images_hq_balanced20k
+  ecg_image_manifest: ../external_data/ecg_images_hq_balanced20k/manifest.csv
+  ecg_image_dir: ../external_data/ecg_images_hq_balanced20k
 
 outputs:
   manifest_dir: modeling/outputs/manifests
@@ -46,9 +46,9 @@ task:
   # strict_incident excludes prevalent cases (years_to_* <= 0) from that
   # disease-specific task. This is the medically aligned setting.
   strict_incident: true
-  # thesis_compatible keeps more of the historical thesis framing. Leave false
+  # legacy_compatible keeps more of the historical development framing. Leave false
   # for primary experiments, but keep available for replication checks.
-  thesis_compatible: false
+  legacy_compatible: false
 
 split:
   seed: 2026

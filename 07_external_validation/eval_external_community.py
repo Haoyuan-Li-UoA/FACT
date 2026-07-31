@@ -2,12 +2,12 @@
 # =============================================================================
 # AAAI 2027 code appendix -- "Facing the FACTs for Primary Cardiac Care"
 # Paper section : Results and Discussion, RQ2 -- single-modality frozen
-#                 inference on the Chengdu community cohort ("With clinical
+#                 inference on the external community cohort ("With clinical
 #                 features reduced from 133 to 23, ECGs changed from rendered
 #                 images to genuine archived scans, and all weights ...
 #                 inherited directly from UKB").
-# Produces      : Chengdu single-modality (Clinical or ECG) columns feeding
-#                 Table 1's Chengdu T1/T2 rows, prior to fusion.
+# Produces      : external community single-modality (Clinical or ECG) columns feeding
+#                 Table 1's external community T1/T2 rows, prior to fusion.
 # Checklist ref : 4.9 (AUROC/AUPRC on the frozen external cohort).
 # =============================================================================
 """Run a trained IHD prevalent/incident checkpoint on the community external

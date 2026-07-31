@@ -4,11 +4,11 @@
 # Paper section : Results and Discussion, RQ2 ("Performance after frozen
 #                 transfer to a real primary-care cohort") -- selects the
 #                 FACT-Fusion weight using UKB validation data only, before
-#                 ever touching Chengdu, so that "all weights and fusion
+#                 ever touching external community, so that "all weights and fusion
 #                 hyperparameters [are] inherited directly from UKB."
 # Produces      : the locked fusion weight applied frozen in
 #                 07_external_validation/eval_external_community_frozen_fusion.py,
-#                 declared in Table 1 as the Chengdu Fusion rows (T1: 0.735,
+#                 declared in Table 1 as the external community Fusion rows (T1: 0.735,
 #                 T2: 0.713) -- see that script's header for a CONFIRMED,
 #                 unresolved discrepancy: recomputing AUROC directly from the
 #                 currently available frozen prediction files gives 0.677/
@@ -30,16 +30,16 @@ alpha, evaluated on the *same UKB validation split only*.
 
 Protocol discipline (must not be violated):
   1. All grid search, constraint checking, and alpha selection uses ONLY the
-     UKB validation split. Community (Chengdu) labels/outcomes are never
+     UKB validation split. Community (external community) labels/outcomes are never
      consulted at this stage.
   2. The selected alpha is written to a decision log BEFORE any community
      inference is run, so the choice is provably frozen prior to seeing the
      external result.
   3. Community evaluation is run exactly once per alpha (old vs newly
      selected) for reporting. If the newly selected alpha performs worse on
-     Chengdu than the old one, that is reported as-is -- it is NOT a trigger
-     to search further alphas against the Chengdu outcome. Transferability
-     of a UKB-selected weight to Chengdu is an empirical question, not a
+     external community than the old one, that is reported as-is -- it is NOT a trigger
+     to search further alphas against the external community outcome. Transferability
+     of a UKB-selected weight to external community is an empirical question, not a
      target to hit.
 """
 from __future__ import annotations
@@ -221,7 +221,7 @@ def main() -> None:
         json.dumps(all_decisions, indent=2), encoding="utf-8"
     )
     print(f"\nDecision log written to {args.out_dir / 'alpha_decision_log_ukb_validation_only.json'}")
-    print("This file is written BEFORE any community (Chengdu) inference is run with the new alpha.")
+    print("This file is written BEFORE any community (external community) inference is run with the new alpha.")
 
 
 if __name__ == "__main__":

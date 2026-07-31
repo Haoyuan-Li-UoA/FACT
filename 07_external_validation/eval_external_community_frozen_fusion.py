@@ -3,8 +3,8 @@
 # AAAI 2027 code appendix -- "Facing the FACTs for Primary Cardiac Care"
 # Paper section : Results and Discussion, RQ2 -- applies the fusion weight
 #                 locked by 05_fusion/optimize_frozen_fusion_alpha_ukb_validation.py
-#                 to Chengdu with no further tuning against community labels.
-# Produces      : the Chengdu Fusion rows of Table 1, declared there as T1
+#                 to external community with no further tuning against community labels.
+# Produces      : the external community Fusion rows of Table 1, declared there as T1
 #                 AUROC 0.735 / T2 AUROC 0.713 -- the paper's central
 #                 deployment-transfer result.
 # Checklist ref : 4.12 (paired-bootstrap comparison against validation noise
@@ -19,7 +19,7 @@
 # point to -- gives 0.677 (T1) and 0.676 (T2), NOT 0.735 / 0.713. This
 # reproduces exactly what the project's own pre-submission audit already
 # found (experiments_setup_supplement_cn.md, section B1: "当前artifact不支持
-# 把成都T1/T2写成0.735/0.713"). The registry script itself prints "WARNING:
+# 把外部社区T1/T2写成0.735/0.713"). The registry script itself prints "WARNING:
 # at least one paper claim is not supported by the frozen predictions" when
 # run. This is an unresolved issue in the paper as currently written and
 # should be resolved (either the checkpoint/prediction file that actually

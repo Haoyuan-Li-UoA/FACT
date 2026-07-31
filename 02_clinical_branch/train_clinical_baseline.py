@@ -7,8 +7,8 @@
 #                 g_clin^s per task/disease).
 # Produces      : the frozen Clinical-only checkpoint reused, unchanged, for
 #                 both UKB development (Table 1 "FACT-Clinical" row, Table 3
-#                 AF Clinical columns) and Chengdu frozen external inference
-#                 (Table 1 Chengdu Clinical columns, RQ2).
+#                 AF Clinical columns) and external community frozen external inference
+#                 (Table 1 external community Clinical columns, RQ2).
 # Checklist ref : 4.7 (seeding), 4.13 (final hyperparameters: batch_size=512,
 #                 lr=3e-4, weight_decay=1e-4, mask_ratio=0.35, pretrain
 #                 epochs<=20, finetune epochs<=30, patience=6).

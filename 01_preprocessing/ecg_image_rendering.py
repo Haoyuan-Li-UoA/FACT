@@ -13,7 +13,7 @@
 # =============================================================================
 Step 3: ECG 图像生成管线
   输入 : ukb_ecg_row/*.xml  +  data/ukb_ecg_clinical_labels.csv
-  输出 : ../Peng_Thesis_external_data/ecg_images/{eid}_{date}_{layout}_s{styleN}.png
+  输出 : ../external_data/ecg_images/{eid}_{date}_{layout}_s{styleN}.png
 
 流程:
   1. 解析 XML → 12 导联信号 (mV, Resolution × LSB)
@@ -59,7 +59,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT      = Path(__file__).resolve().parents[1]
 ECG_DIR   = ROOT / "ukb_ecg_row"
-DATA_ROOT = Path(os.environ.get("PENG_THESIS_DATA_ROOT", ROOT.parent / "Peng_Thesis_external_data"))
+DATA_ROOT = Path(os.environ.get("FACT_EXTERNAL_DATA_ROOT", ROOT.parent / "external_data"))
 OUT_DIR   = DATA_ROOT / "ecg_images"
 LABEL_CSV = ROOT / "data" / "ukb_ecg_clinical_labels.csv"
 if not LABEL_CSV.exists():
@@ -804,7 +804,7 @@ def run(ecg_dir: Path = ECG_DIR,
       workers   : 并行进程数
       dpi       : 输出渲染分辨率；默认 58，目标约 100KB/张
       layouts   : 默认每个 style 使用预设横/竖 layout；传入 layout 后按该 layout 列表 × selected styles 生成
-      styles    : 默认 1-8；高清 Thesis 风格可设为 --styles 1，仅生成干净红网格
+      styles    : 默认 1-8；high-quality release style 可设为 --styles 1，仅生成干净红网格
       all_layouts : True 时生成全部 layout × 4 styles
       force_all_styles : 兼容旧参数；当前所有样本始终生成全部 styles
       overwrite : True 时忽略断点续跑，重新生成已存在图片
@@ -981,7 +981,7 @@ if __name__ == "__main__":
     parser.add_argument("--layouts", nargs="+", choices=ALL_LAYOUTS, default=None,
                         help="选择要生成的 ECG layout；默认每个 style 使用预设横/竖 layout，所以每个 ECG 为 8 张")
     parser.add_argument("--styles", nargs="+", type=int, choices=ALL_STYLES, default=None,
-                        help="选择要生成的 style；例如高清 Thesis 风格用 --styles 1")
+                        help="选择要生成的 style；例如 high-quality release style 用 --styles 1")
     parser.add_argument("--all-layouts", action="store_true",
                         help="生成全部 layout × 全部 style；当前为 3×4=12 张/ECG")
     parser.add_argument("--output-format", choices=["jpg", "jpeg", "png"], default=OUTPUT_FORMAT,
