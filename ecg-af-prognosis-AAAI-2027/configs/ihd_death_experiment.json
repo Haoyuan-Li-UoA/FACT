@@ -1,0 +1,38 @@
+{
+  "target": "death_label",
+  "eligible": "death_eligible",
+  "split": "split",
+  "id_col": "eid",
+  "paths": {
+    "image_predictions": "ecg-image-modeling/outputs/code15_ukb_finetune/code15_ihd_5y_death_stratified_split/predictions.csv",
+    "image_labels": "ecg-image-modeling/outputs/manifests/ecg_af_ihd_prognosis_labels_adjusted_horizon.csv",
+    "signal_manifest": "ecg-signal-modeling/outputs/manifests/ukb_signal_tasks.csv",
+    "handcrafted_features": "ecg-signal-modeling/outputs/features/ukb/handcrafted_curated.csv"
+  },
+  "signal_prediction_files": {
+    "ecgfounder_12lead_ihd_death_global": "ecg-signal-modeling/outputs/predictions/ecgfounder_12lead_ihd_death_global_predictions.csv",
+    "ecgfounder_12lead_ihd_death_global_token_meanmax": "ecg-signal-modeling/outputs/predictions/ecgfounder_12lead_ihd_death_global_token_meanmax_predictions.csv",
+    "ecgfounder_12lead_ihd_death_token_cnn": "ecg-signal-modeling/outputs/predictions/ecgfounder_12lead_ihd_death_token_cnn_predictions.csv",
+    "ecgfounder_1leadby12_ihd_death_global_plus_lead_attn": "ecg-signal-modeling/outputs/predictions/ecgfounder_1leadby12_ihd_death_global_plus_lead_attn_predictions.csv",
+    "ecgfounder_1leadby12_ihd_death_lead_attn_single": "ecg-signal-modeling/outputs/predictions/ecgfounder_1leadby12_ihd_death_lead_attn_single_predictions.csv",
+    "ecgfounder_1leadby12_ihd_death_lead_meanmax": "ecg-signal-modeling/outputs/predictions/ecgfounder_1leadby12_ihd_death_lead_meanmax_predictions.csv",
+    "heartlang_base_ihd_death_mlp": "ecg-signal-modeling/outputs/predictions/heartlang_base_ihd_death_mlp_predictions.csv",
+    "heartlang_base_cls_ihd_death_mlp": "ecg-signal-modeling/outputs/predictions/heartlang_base_cls_ihd_death_mlp_predictions.csv",
+    "heartlang_code15contpretrain_ihd_death_mlp": "ecg-signal-modeling/outputs/predictions/heartlang_contpretrain_code15_100k_ukb_trainonly_ihd_death_mlp_predictions.csv",
+    "heartlang_code15contpretrain_cls_ihd_death_mlp": "ecg-signal-modeling/outputs/predictions/heartlang_contpretrain_code15_100k_ukb_trainonly_cls_ihd_death_mlp_predictions.csv",
+    "rawsignal_code15init_ihd_death_raw_cnn_finetune": "ecg-signal-modeling/outputs/predictions/rawsignal_ihd_death_raw_cnn_code15init_finetune_predictions.csv",
+    "rawsignal_code15init_ihd_death_raw_cnn_headonly": "ecg-signal-modeling/outputs/predictions/rawsignal_ihd_death_raw_cnn_code15init_headonly_predictions.csv",
+    "rawsignal_code15init_ihd_death_raw_inception_finetune": "ecg-signal-modeling/outputs/predictions/rawsignal_ihd_death_raw_inception_code15init_finetune_focal_predictions.csv",
+    "rawsignal_scratch_ihd_death_raw_cnn": "ecg-signal-modeling/outputs/predictions/rawsignal_ihd_death_raw_cnn_single_from_scratch_predictions.csv",
+    "rawsignal_scratch_ihd_death_raw_inception": "ecg-signal-modeling/outputs/predictions/rawsignal_ihd_death_raw_inception_focal_single_predictions.csv",
+    "handcrafted_nn_ihd_death_prog_mlp": "ecg-signal-modeling/outputs/handcrafted_nn/ihd_death_prog_mlp_predictions.csv",
+    "handcrafted_nn_ihd_death_prog_lead_attn": "ecg-signal-modeling/outputs/handcrafted_nn/ihd_death_prog_lead_attn_predictions.csv"
+  },
+  "outputs": {
+    "manifest": "ecg-af-prognosis-AAAI-2027/experiments/data/ukb_ihd_death_signal_image_manifest.csv",
+    "feature_groups": "ecg-af-prognosis-AAAI-2027/experiments/data/ihd_death_feature_groups.json",
+    "build_report": "ecg-af-prognosis-AAAI-2027/experiments/data/ihd_death_build_report.json",
+    "baseline_metrics": "ecg-af-prognosis-AAAI-2027/experiments/results/ihd_death_baseline_metrics.csv",
+    "baseline_predictions": "ecg-af-prognosis-AAAI-2027/experiments/results/ihd_death_baseline_predictions.csv"
+  }
+}

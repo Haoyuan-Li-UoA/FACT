@@ -1,0 +1,37 @@
+protocol_version: ihd_three_stage_image_only_v2
+input:
+  modality: de-identified_rendered_ecg_image_only
+  rendering: traditional_3x4+1_noisy_style4
+  prompt_output: three_ordinal_scores_0_to_100
+  score_use: ranking_only_not_calibrated_probability
+sampling:
+  strategy: deterministic_1_to_1_case_control
+  seed: 20260716
+  tasks:
+    T1_prevalent: {cases: 200, controls: 200}
+    T2_incident_strict: {cases: 100, controls: 100}
+    T3_IHD_death_5y: {cases: 12, controls: 12}
+  note: T3 uses all image-available test events; 2 of 14 test events lack a recoverable image.
+models:
+  pulse:
+    model_id: PULSE-ECG/PULSE-7B
+    revision: 3b497b425ade2717f76ba0b14202823b83668011
+    license: Apache-2.0
+    precision: fp16
+    batch_size: 2
+    max_new_tokens: 64
+  qwen:
+    model_id: Qwen/Qwen2.5-VL-3B-Instruct
+    revision: 66285546d2b821cf421d4f5eb2576359d3770cd3
+    license: Apache-2.0
+    precision: bf16
+    batch_size: 16
+    max_new_tokens: 64
+postprocessing:
+  deterministic: true
+  range_rule: clip_every_generated_numeric_score_to_0_100
+  label_dependent_retry_or_filtering: false
+evaluation:
+  metric: AUROC
+  bootstrap: {type: stratified, replicates: 2000, seed: 20260716}
+  auprc_and_calibration: omitted_because_case_control_sampling_changes_prevalence

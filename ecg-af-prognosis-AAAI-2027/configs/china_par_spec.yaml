@@ -1,0 +1,207 @@
+# Audited specification of the China-PAR (Prediction for ASCVD Risk in China)
+# model. Estimates 10-year risk of a first ASCVD event (nonfatal/fatal MI or
+# CHD death, or fatal/nonfatal stroke) in a Chinese population without ASCVD
+# at baseline. This is a primary-prevention 10-year incidence model -- the
+# correct guideline comparator for T2 (5-year new-onset IHD), not T1/T3.
+
+schema_version: "1.0.0"
+spec_id: china_par_2016
+audit_status: primary_sources_verified
+audit_date: "2026-07-17"
+
+model:
+  name: Prediction for ASCVD Risk in China
+  abbreviation: China-PAR
+  model_family: sex_specific_cox_proportional_hazards
+  output:
+    name: ten_year_risk_of_first_ascvd_event
+    type: probability
+    unit: percent
+  intended_population: >-
+    Chinese adults aged 35-74 years, free of ASCVD at baseline, undergoing
+    primary-prevention cardiovascular risk assessment.
+  intended_endpoint: >-
+    First ASCVD event = nonfatal/fatal myocardial infarction or CHD death, or
+    fatal/nonfatal stroke.
+  not_an_endpoint:
+    - obstructive_coronary_artery_disease_at_diagnostic_testing
+    - prevalent_or_existing_ihd
+    - all_cause_mortality
+
+sources:
+  original_model:
+    citation: >-
+      Yang X, Li J, Hu D, Chen J, Li Y, Huang J, Liu X, Liu F, Cao J, Shen C,
+      Yu L, Lu F, Wu X, Zhao L, Wu X, Gu D. Predicting the 10-Year Risks of
+      Atherosclerotic Cardiovascular Disease in Chinese Population: The
+      China-PAR Project (Prediction for ASCVD Risk in China). Circulation.
+      2016;134(19):1430-1440.
+    doi: "10.1161/CIRCULATIONAHA.116.022367"
+    pmid: 27682885
+    audited_locations:
+      - "Main article: Methods (Statistical Analysis), Table 2 (worked example)"
+      - "Online-only Data Supplement: Supplemental Table 1 and Supplemental Table 2"
+    audited_files_local: >-
+      yang-et-al-2016-predicting-the-10-year-risks-of-atherosclerotic-cardiovascular-disease-in-chinese-population.pdf,
+      022367_supplemental_material.pdf (both supplied by user, read directly).
+  derivation_cohorts: >-
+    InterASIA and China MUCA (1998), pooled derivation cohort, n=21,320,
+    12.3-year mean follow-up, 1,048 incident ASCVD events.
+  external_validation_cohorts: >-
+    China MUCA (1992-1994), n=14,123, 10-year risk; CIMIC, n=70,838, 5-year risk.
+
+required_inputs:
+  age_years:
+    role: main_effect_and_interactions
+    encoding: natural_log
+  sbp_mm_hg:
+    role: main_effect_and_interactions
+    encoding: natural_log
+    treatment_split: >-
+      SBP enters the model as ONE OF two mutually exclusive terms depending on
+      antihypertensive-medication status at baseline: "treated SBP" or
+      "untreated SBP", each with its own coefficient and its own age
+      interaction term. Only the applicable term is included in an
+      individual's linear predictor sum; the other is omitted entirely (not
+      set to zero -- omitted, since Ln(0) is undefined and zero would not be
+      the correct treatment per the published worked example, which shows
+      "-" for the inapplicable term, not "0").
+    requires: antihypertensive_medication_current_yes_no
+  total_cholesterol_mg_dl:
+    role: main_effect
+    encoding: natural_log
+  hdl_c_mg_dl:
+    role: main_effect
+    encoding: natural_log
+  waist_circumference_cm:
+    role: main_effect
+    encoding: natural_log
+  current_smoker:
+    role: main_effect_and_interaction_men_only
+    values: {no: 0, yes: 1}
+    definition: Current smoker at baseline (self-reported).
+  diabetes:
+    role: main_effect
+    values: {no: 0, yes: 1}
+    definition: Fasting glucose >=126 mg/dL or self-reported current antidiabetic treatment.
+  geographic_region:
+    role: main_effect
+    values: {southern_china: 0, northern_china: 1}
+    definition: Split by the Yangtze River, per the original derivation cohort sampling frame.
+  urbanization:
+    role: main_effect_men_only
+    values: {rural: 0, urban: 1}
+    applies_to: men_only
+    note: Not included in the women's equation (N/A in Supplemental Table 1).
+  family_history_of_ascvd:
+    role: main_effect_and_interaction_men_only
+    values: {no: 0, yes: 1}
+    definition: >-
+      At least one parent or sibling with myocardial infarction or stroke
+      (paper's Methods section; note this is a broader definition than
+      RF-CL's early-onset first-degree-relative definition -- do not conflate
+      the two family-history variables across specs).
+    applies_to: men_only
+    note: Not included in the women's equation (N/A in Supplemental Table 1).
+
+formula:
+  source_location: "Supplemental Table 1 and Supplemental Table 2"
+  equation: >-
+    risk = 1 - S10 ^ exp(IndX'B - MeanX'B), where S10 is the sex-specific
+    10-year baseline survival probability, IndX'B is the individual's sum of
+    (coefficient x value) over all applicable terms, and MeanX'B is the
+    sex-specific derivation-cohort mean of the same sum (published directly
+    as an aggregate -- the per-variable derivation-cohort means are not
+    published, so this MeanX'B constant must be used as-is and individual
+    terms cannot be selectively re-centered or dropped without the formula
+    becoming a different, uncalibrated model).
+  coefficients:
+    men:
+      ln_age: 31.97
+      ln_treated_sbp: 27.39
+      ln_untreated_sbp: 26.15
+      ln_total_cholesterol: 0.62
+      ln_hdl_c: -0.69
+      ln_waist_circumference: -0.71
+      current_smoker: 3.96
+      diabetes: 0.36
+      geographic_region_northern: 0.48
+      urbanization_urban: -0.16
+      family_history_ascvd: 6.22
+      ln_age_x_ln_treated_sbp: -6.02
+      ln_age_x_ln_untreated_sbp: -5.73
+      ln_age_x_current_smoker: -0.94
+      ln_age_x_family_history_ascvd: -1.53
+      mean_x_prime_b: 140.68
+      baseline_survival_s10: 0.9707
+    women:
+      ln_age: 24.87
+      ln_treated_sbp: 20.71
+      ln_untreated_sbp: 19.98
+      ln_total_cholesterol: 0.06
+      ln_hdl_c: -0.22
+      ln_waist_circumference: 1.48
+      current_smoker: 0.49
+      diabetes: 0.57
+      geographic_region_northern: 0.54
+      urbanization_urban: null  # not applicable (N/A in source table)
+      family_history_ascvd: null  # not applicable (N/A in source table)
+      ln_age_x_ln_treated_sbp: -4.53
+      ln_age_x_ln_untreated_sbp: -4.36
+      ln_age_x_current_smoker: null  # not applicable
+      ln_age_x_family_history_ascvd: null  # not applicable
+      mean_x_prime_b: 117.26
+      baseline_survival_s10: 0.99  # published to only 2 significant figures for women; men's is known to 4 (0.9707)
+  worked_example_cross_check:
+    inputs: >-
+      60-year-old, untreated SBP 130 mmHg, total cholesterol 210 mg/dL,
+      HDL-C 55 mg/dL, waist circumference 80 cm, nonsmoking, no diabetes,
+      urban, northern China, no family history of ASCVD.
+    published_result: {men_percent: 11.0, women_percent: 10.1}
+    verification_status: >-
+      Reproduced from Supplemental Table 1/2 directly (this is the source
+      table's own worked example, not independently recomputed from raw
+      coefficients in this audit -- treat as a citation, not an independent
+      numerical verification).
+
+implementation_policy:
+  calibration_policy: >-
+    Do not refit, recalibrate baseline survival, or select a favorable subset
+    and still label the result as the published China-PAR comparator. Any
+    such model must be named as a locally adapted / recalibrated model.
+  missing_input_policy: >-
+    A required continuous covariate must never be silently imputed with the
+    population mean unless the per-variable derivation-cohort mean is known
+    (it is not, for this model -- only the aggregate MeanX'B is published);
+    a required binary covariate must never be coded as absent/0 by default.
+    Missing-required-input cases must be excluded, not approximated.
+
+current_project_audit:
+  cohort: community_data_clean (Chengdu, n=5,038)
+  data_source_used: >-
+    community_row_data/community_clinicaldata_with_indices_en.xlsx -- a
+    richer raw field set than community_data_clean/clinical_features.csv;
+    the latter drops waistline, antihypertensive_medication, and
+    family_history entirely and must not be used alone for China-PAR.
+  implementation_status_women: fully_computable
+  implementation_status_men: blocked_pending_data_quality_fix
+  findings:
+    waistline: {missing_rate: 0.0, status: usable}
+    antihypertensive_medication: {missing_rate: 0.0, status: usable}
+    geographic_region: {value: southern_china_constant, status: usable, note: "Chengdu is entirely south of the Yangtze; a constant is correct here, not a data-quality problem."}
+    family_history: {missing_rate: 0.0, unique_values: 1, all_values: 0, status: not_usable, reason: >-
+        100% coded as absent across 5,038 people is inconsistent with any
+        plausible population prevalence (the China-PAR derivation cohort
+        itself had 16-18% family history prevalence) and is far more likely
+        an unpopulated default than a genuine finding. Men-only term; blocks
+        a faithful men's equation until the source is re-checked (e.g. the
+        per-community raw survey files, not this merged export).
+    urbanization: {status: not_found, reason: "No urban/rural field exists anywhere in the audited Chengdu tables. Men-only term; blocks a faithful men's equation."}
+  conclusion: >-
+    Women's China-PAR is computable in full from currently available Chengdu
+    data. Men's China-PAR requires urbanization (absent) and a trustworthy
+    family_history field (currently non-informative); reporting a men's
+    China-PAR number today would mean silently treating every man as having
+    no family history and (by omission) an assumed urbanization value, which
+    this spec's own missing_input_policy prohibits. Men's China-PAR is
+    therefore not reported until this is fixed at the source.

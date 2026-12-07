@@ -1,0 +1,15 @@
+cohort,task,comparison,n,positives,delta,bootstrap_p,delong_p,significant
+UKB,T1_prevalent,fusion_vs_clinical,9666,532,0.07782457018394473,0.0,0.0,True
+UKB,T1_prevalent,fusion_vs_ecg,9666,532,0.15230060453300975,0.0,0.0,True
+UKB,T2_incident_strict,fusion_vs_clinical,9134,105,0.0514247741404682,0.0,0.00030695288939441845,True
+UKB,T2_incident_strict,fusion_vs_ecg,9134,105,0.08949891619068728,0.0,3.07721568226782e-08,True
+UKB,T3_IHD_death_5y,fusion_vs_clinical,167,14,0.01867413632119519,0.476,0.44409132244703287,False
+UKB,T3_IHD_death_5y,fusion_vs_ecg,167,14,0.09710550887021474,0.004,0.01352239371575803,True
+Chengdu,T1_prevalent,fusion_vs_clinical,5037,88,0.020721587464869073,0.017,0.015522476756272718,True
+Chengdu,T1_prevalent,fusion_vs_ecg,5037,88,0.08378988409044996,0.035,0.032080699338363994,True
+Chengdu,T2_incident_strict,fusion_vs_clinical,4949,33,-0.011175629361146022,0.8,0.7534131068111134,False
+Chengdu,T2_incident_strict,fusion_vs_ecg,4949,33,0.09424390364178803,0.0,0.0001901487369917465,True
+Chengdu,T1_prevalent,fusion_vs_rfcl_proxy,5037,88,0.04554753944782253,0.191,0.18236692352282402,False
+Chengdu,T1_prevalent,fusion_vs_pulse_zeroshot,5037,88,0.15801745990925642,0.0,2.593869508071833e-07,True
+Chengdu,T2_incident_strict,fusion_vs_rfcl_proxy,4949,33,-0.013927928594324124,0.773,0.8126166893409938,False
+Chengdu,T2_incident_strict,fusion_vs_pulse_zeroshot,4949,33,0.15015287126759858,0.0,0.0017401487810786431,True

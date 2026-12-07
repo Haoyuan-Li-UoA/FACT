@@ -1,0 +1,36 @@
+# Restricted data and runtime products restored from private migration bundles
+community_data_clean/
+community_row_data/
+ukb_all/
+ukb_clincial_data_clean/
+ukb_clinical_row/
+ukb_ecg_row/
+questionable_data/
+data/
+external_data/
+**/outputs/
+**/checkpoints/
+ecg-af-prognosis-AAAI-2027/experiments/
+Ecg_image_ECDD_results/task*/
+private/
+migration_sources/
+runs/
+validation/
+.venv*/
+__pycache__/
+*.pyc
+*.pt
+*.pth
+*.pkl
+*.npy
+*.npz
+*.hdf5
+*.safetensors
+*.tar
+*.tar.gz
+*.zip
+.env
+.env.*
+LLMs_API
+env
+# Aggregate public experiment catalog and metrics live in root experiments/.

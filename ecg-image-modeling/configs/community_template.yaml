@@ -1,0 +1,35 @@
+# Copy this file when adding an external/community cohort.
+# The cohort-specific preprocessing code should convert raw data into the same
+# data contract documented in modeling/DATA_CONTRACT.md, then point these paths
+# to the converted tables/manifests.
+
+project_root: __FACT_ROOT__
+external_data_root: __FACT_ROOT__/external_data
+
+inputs:
+  ecg_clinical_csv: path/to/community_ecg_clinical_labels.csv
+  full_clinical_csv: path/to/community_full_disease_cohort.csv
+  ecg_image_manifest: path/to/community_ecg_images/manifest.csv
+  ecg_image_dir: path/to/community_ecg_images
+
+outputs:
+  manifest_dir: modeling/outputs/community_manifests
+  run_dir: modeling/outputs/community_runs
+
+task:
+  diseases: [AF, IHD]
+  horizon_years: 5
+  strict_incident: true
+
+split:
+  seed: 2026
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  stratify_columns: [AF_5y, IHD_5y]
+
+ecg_sampling:
+  positive_policy: all_styles
+  negative_policy: one_balanced_style_per_eid
+  expected_styles: [1, 2, 3, 4, 5, 6, 7, 8]
+  positive_if_any: [AF_5y, IHD_5y]

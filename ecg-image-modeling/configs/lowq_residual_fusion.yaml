@@ -1,0 +1,126 @@
+# Low-quality ECG residual-fusion experiment.
+# This returns to the original low-quality ECG image directory that produced
+# fusion_multitask_clipproj_clincls_crossattn_v2_metrics.json, but changes the
+# fusion objective to preserve clinical-only logits and learn an ECG residual.
+
+project_root: __FACT_ROOT__
+external_data_root: __FACT_ROOT__/external_data
+
+inputs:
+  ecg_clinical_csv: ukb_clincial_data_clean/ukb_ecg_clinical_labels.csv
+  full_clinical_csv: ukb_clincial_data_clean/ukb_full_disease_cohort.csv
+  raw_clinical_features_csv: ukb_all/clinical_features_raw.csv
+  ecg_image_manifest: external_data/ecg_images/manifest.csv
+  ecg_image_dir: external_data/ecg_images
+
+outputs:
+  manifest_dir: modeling/outputs/manifests
+  model_dir: modeling/outputs/models
+  prediction_dir: modeling/outputs/predictions
+  metric_dir: modeling/outputs/metrics
+  audit_dir: modeling/outputs/audits
+
+task:
+  horizon_years: 5
+  diseases: [AF, IHD]
+  strict_incident: true
+  thesis_compatible: false
+
+split:
+  seed: 2026
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  stratify_columns: [AF_5y, IHD_5y, AF, IHD]
+
+ecg_sampling:
+  positive_policy: all_styles
+  negative_policy: one_balanced_style_per_eid
+  style_column: style
+  positive_if_any: [AF, IHD]
+  expected_styles: [1, 2, 3, 4, 5, 6, 7, 8]
+
+schema:
+  id_column: eid
+  ecg_date_column: ECG_Date
+  baseline_date_column: UKB_Assessment_Date
+  years_to_prefix: years_to_
+
+clinical_model:
+  feature_tag: allukb_mae_rawfeatures_no_label_impute
+  pretrain_source: all_ukb_raw
+  pretrain_val_frac: 0.05
+  d_model: 128
+  n_heads: 4
+  n_layers: 3
+  dropout: 0.10
+  batch_size: 512
+  pretrain_epochs: 20
+  finetune_epochs: 30
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  mask_ratio: 0.35
+  patience: 6
+  early_stop_min_delta: 0.0005
+  num_workers: 2
+  onset_bins: [0, 1, 3, 5, 10, inf]
+  multitask_loss_weights:
+    prevalent: 1.0
+    incident: 1.0
+    onset: 0.5
+
+ecg_model:
+  feature_tag: pulse_frozen_v2_onset
+  freeze_vit: true
+  proj_dim: 512
+  dropout: 0.10
+  batch_size: 64
+  epochs: 30
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  patience: 6
+  early_stop_min_delta: 0.0005
+  num_workers: 4
+  train_pos_frac: 0.30
+  onset_bins: [0, 1, 3, 5, 10, inf]
+  multitask_loss_weights:
+    prevalent: 1.0
+    incident: 1.0
+    onset: 0.5
+
+clip_pretrain:
+  # Existing low-quality CLIP projection from the previous fusion v2 run.
+  feature_tag: clip_ecg_proj
+  batch_size: 128
+  epochs: 20
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  patience: 5
+  num_workers: 4
+
+fusion_model:
+  feature_tag: clipproj_clinbase_residual_lowq
+  d_attn: 384
+  use_clinical_cls: true
+  clinical_logit_residual: true
+  residual_scale: 0.10
+  dropout: 0.08
+  batch_size: 64
+  epochs: 45
+  learning_rate: 0.0002
+  weight_decay: 0.0001
+  patience: 8
+  early_stop_min_delta: 0.0005
+  num_workers: 4
+  train_pos_frac: 0.30
+  onset_bins: [0, 1, 3, 5, 10, inf]
+  multitask_loss_weights:
+    prevalent: 1.0
+    incident: 1.0
+    onset: 0.5
+
+leakage_audit:
+  auc_flag_threshold: 0.90
+  missing_auc_flag_threshold: 0.90
+  min_non_missing: 200
+  target_tasks: [prevalent, incident]

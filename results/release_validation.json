@@ -1,0 +1,23 @@
+{
+  "validation_mode": "relocated checkout with source ecdd environment; result replay also passed in a fresh isolated core environment",
+  "python_sources_parsed": 547,
+  "synthetic_clinical_and_ecg": "passed",
+  "primary_training_and_external_validation_cli_checks": 4,
+  "recomputed_primary_cells": 24,
+  "recomputed_baseline_cells": 10,
+  "fresh_isolated_core_environment_replay": "passed",
+  "source_environments_exported": [
+    "ecdd",
+    "fact-code-appendix",
+    "qwen25vl"
+  ],
+  "full_gpu_retraining": "not_run",
+  "remote_host_execution": "not_run",
+  "catalog": {
+    "metadata_records": 782,
+    "unique_metadata_contents": 695,
+    "numeric_metric_rows": 38249,
+    "artifact_records": 2327,
+    "source_files": 764
+  }
+}

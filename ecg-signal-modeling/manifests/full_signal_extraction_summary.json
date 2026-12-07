@@ -1,0 +1,27 @@
+{
+  "code15": {
+    "converted_records": 305795,
+    "converted_shards": 150,
+    "manifest_path": "ecg-signal-modeling/outputs/signal_data/code15/manifest.csv",
+    "shards_dir": "ecg-signal-modeling/outputs/signal_data/code15/shards",
+    "shape": "[N, 12, 4096]",
+    "sample_rate_hz": 400,
+    "missing_metadata_rows_without_waveform": 40000,
+    "missing_by_trace_file": {
+      "exams_part1.hdf5": 20000,
+      "exams_part15.hdf5": 20000
+    },
+    "missing_manifest_path": "ecg-signal-modeling/manifests/code15_missing_waveforms.csv",
+    "note": "Converted all currently available CODE15 HDF5 waveform files. exams_part1.hdf5 is absent and exams_part15.hdf5 appears incomplete in the malformed raw archive."
+  },
+  "ukb": {
+    "converted_records": 68576,
+    "converted_shards": 34,
+    "manifest_path": "ecg-signal-modeling/outputs/signal_data/ukb/manifest.csv",
+    "shards_dir": "ecg-signal-modeling/outputs/signal_data/ukb/shards",
+    "shape": "[N, 12, 5000]",
+    "sample_rate_hz": 500,
+    "source": "alldata.zip",
+    "skipped_records": 0
+  }
+}

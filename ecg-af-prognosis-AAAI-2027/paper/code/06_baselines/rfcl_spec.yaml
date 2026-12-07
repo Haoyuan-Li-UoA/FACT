@@ -1,0 +1,350 @@
+# =============================================================================
+# AAAI 2027 code appendix -- "Facing the FACTs for Primary Cardiac Care"
+# Paper section: Related Work / Table 1 caption -- "T1 is served by RF-CL
+#   (Vrints et al. 2024) ... Guideline score (RF-CL, SCORE2, SMART for T1,
+#   T2, T3), reported in proxy form." This file is the audited, citation-
+#   traced numerical specification of RF-CL used to compute the T1 column of
+#   the "Guideline score" row in Table 1 (72.4% UKB / 65.3% Chengdu).
+# =============================================================================
+#
+# Audited specification of the Risk Factor-weighted Clinical Likelihood model.
+# Probabilities estimate obstructive CAD at diagnostic testing; they do not
+# estimate future cardiovascular events.
+
+schema_version: "1.0.0"
+spec_id: esc_2024_rf_cl
+audit_status: primary_sources_verified
+audit_date: "2026-07-16"
+
+model:
+  name: Risk Factor-weighted Clinical Likelihood
+  abbreviation: RF-CL
+  model_family: logistic_regression
+  output:
+    name: clinical_likelihood_of_obstructive_cad
+    type: probability
+    unit: percent
+  intended_population: >-
+    Symptomatic individuals aged 30–80 years with suspected chronic coronary
+    syndrome undergoing initial diagnostic assessment.
+  intended_endpoint: obstructive_epicardial_coronary_artery_disease
+  not_an_endpoint:
+    - incident_coronary_artery_disease
+    - myocardial_infarction
+    - cardiovascular_mortality
+    - all_cause_mortality
+
+sources:
+  guideline:
+    citation: >-
+      Vrints C, Andreotti F, Koskinas KC, et al. 2024 ESC Guidelines for the
+      management of chronic coronary syndromes. European Heart Journal. 2024;
+      45(36):3415–3537.
+    doi: "10.1093/eurheartj/ehae177"
+    url: "https://doi.org/10.1093/eurheartj/ehae177"
+    audited_locations:
+      - "Section 3.2.1"
+      - "Recommendation Table 3"
+      - "Figure 4 and its legend"
+    recommendation:
+      action: estimate_pre_test_likelihood_with_rf_cl
+      class: I
+      level_of_evidence: B
+  original_model:
+    citation: >-
+      Winther S, Schmidt SE, Mayrhofer T, et al. Incorporating Coronary
+      Calcification Into Pre-Test Assessment of the Likelihood of Coronary
+      Artery Disease. Journal of the American College of Cardiology. 2020;
+      76(21):2421–2432.
+    doi: "10.1016/j.jacc.2020.09.585"
+    url: "https://doi.org/10.1016/j.jacc.2020.09.585"
+    pii: S0735109720373678
+    supplement_url: >-
+      https://ars.els-cdn.com/content/image/1-s2.0-S0735109720373678-mmc1.docx
+    audited_locations:
+      - "Main article Methods and Results"
+      - "Supplement Appendix 1: model and risk-factor selection"
+      - "Supplemental Table S3: definitions and formulas"
+  authors_implementation:
+    repository: "https://github.com/CardioLab/cadptp"
+    audited_file: "https://github.com/CardioLab/cadptp/blob/master/R/cadptp.R"
+    note: The authors' R implementation uses the same published coefficients.
+  precedence_rule: >-
+    Use the 2024 ESC definitions and symptom-score terminology for a
+    guideline-concordant implementation. The 2020 supplement supplies the
+    numerical formula and documents development-cohort definitions.
+
+required_inputs:
+  age_years:
+    role: base_ptp
+    type: number
+    formula_encoding: continuous_years
+    esc_lookup_valid_range:
+      minimum_inclusive: 30
+      maximum_inclusive: 80
+    esc_lookup_bands:
+      - {id: age_30_39, minimum_inclusive: 30, maximum_inclusive: 39, representative_age: 35}
+      - {id: age_40_49, minimum_inclusive: 40, maximum_inclusive: 49, representative_age: 45}
+      - {id: age_50_59, minimum_inclusive: 50, maximum_inclusive: 59, representative_age: 55}
+      - {id: age_60_69, minimum_inclusive: 60, maximum_inclusive: 69, representative_age: 65}
+      - {id: age_70_80, minimum_inclusive: 70, maximum_inclusive: 80, representative_age: 75}
+
+  sex:
+    role: base_ptp
+    type: categorical
+    categories:
+      female: 0
+      male: 1
+    formula_variable: sex_male
+
+  symptom_presentation:
+    role: base_ptp
+    type: derived_categorical
+    selection_rule: >-
+      Score the main presenting symptom. Use either the chest-pain score or
+      exertional dyspnoea as the main symptom; do not add dyspnoea points to
+      the chest-pain score.
+    chest_pain_components:
+      - id: constricting_location
+        points_if_present: 1
+        definition: >-
+          Constricting discomfort located retrosternally or in the neck, jaw,
+          shoulder, or arm.
+      - id: provoked_by_stress
+        points_if_present: 1
+        definition: Provoked or aggravated by physical or emotional stress.
+      - id: relieved_quickly
+        points_if_present: 1
+        definition: Relieved by rest or nitrates within 5 minutes.
+    dyspnoea:
+      assigned_score: 2
+      definition: >-
+        Shortness of breath and/or trouble catching breath aggravated by
+        physical exertion, when dyspnoea is the main symptom.
+    esc_categories:
+      score_0_1:
+        lookup_key: "0-1"
+        definition: Chest pain with zero or one of the three characteristics.
+        legacy_term_audit_only: non_cardiac_or_non_anginal
+        formula_encoding: {symptom_typical: 0, symptom_non_anginal: 1}
+      score_2:
+        lookup_key: "2"
+        definition: >-
+          Chest pain with two of three characteristics, or exertional
+          dyspnoea as the main symptom.
+        legacy_term_audit_only: atypical_angina_or_dyspnoea
+        formula_encoding: {symptom_typical: 0, symptom_non_anginal: 0}
+      score_3:
+        lookup_key: "3"
+        definition: Chest pain with all three characteristics.
+        legacy_term_audit_only: typical_angina
+        formula_encoding: {symptom_typical: 1, symptom_non_anginal: 0}
+    terminology_note: >-
+      The 2024 ESC guideline replaces typical/atypical/non-anginal labels with
+      the 0–3 symptom score because the legacy terminology may be misleading.
+
+  risk_factors:
+    role: risk_factor_count
+    type: five_required_binary_indicators
+    per_present_factor_count_weight: 1
+    indicators:
+      family_history_early_cad:
+        values: {absent: 0, present: 1}
+        esc_definition: >-
+          At least one first-degree relative with early CAD: a male relative
+          before age 55 years or a female relative before age 65 years.
+        original_development_difference: >-
+          WDHR and Dan-NICAD used male <55/female <65; PROMISE used <55 for
+          both sexes. The ESC definition above governs this specification.
+      smoking_current_or_past:
+        values: {absent: 0, present: 1}
+        definition: Current smoker or past smoker; never-smoker is absent.
+      dyslipidaemia:
+        values: {absent: 0, present: 1}
+        esc_definition: Present at the time of diagnosis.
+        original_operational_definition: >-
+          Defined by the local physician or receipt of medical treatment for
+          dyslipidaemia.
+      hypertension:
+        values: {absent: 0, present: 1}
+        esc_definition: Present at the time of diagnosis.
+        original_operational_definition: >-
+          Defined by the local physician or receipt of medical treatment for
+          hypertension.
+      diabetes:
+        values: {absent: 0, present: 1}
+        esc_definition: Present at the time of diagnosis.
+        original_operational_definition: >-
+          Defined by the local physician or receipt of medical treatment for
+          diabetes.
+    aggregation:
+      raw_count: sum_of_five_binary_indicators
+      raw_count_range: [0, 5]
+      missing_policy: invalid_do_not_treat_missing_as_absent
+      bands:
+        - {lookup_key: "0-1", minimum: 0, maximum: 1, formula_code_nb_rf: 1}
+        - {lookup_key: "2-3", minimum: 2, maximum: 3, formula_code_nb_rf: 2}
+        - {lookup_key: "4-5", minimum: 4, maximum: 5, formula_code_nb_rf: 3}
+    weighting_note: >-
+      The final simplified RF-CL does not assign five different regression
+      weights to the five named risk factors. Each present factor contributes
+      one to the count; the count band is then represented by nb_rf=1, 2, or 3
+      in a logistic model that also contains interactions.
+
+original_formula:
+  source_location: "Winther et al. Supplemental Table S3"
+  probability_scale: zero_to_one
+  link: logistic
+  equation: >-
+    p = 1 / (1 + exp(-z)), where z = -9.5260 + 1.6128*sex_male
+    + 0.08440*age_years + 2.7112*symptom_typical
+    - 0.4675*symptom_non_anginal + 1.4940*nb_rf
+    - 0.0187*age_years*symptom_typical
+    - 0.0131*age_years*nb_rf
+    - 0.2799*symptom_typical*nb_rf
+    - 0.2091*sex_male*nb_rf.
+  coefficients:
+    intercept: -9.5260
+    main_effects:
+      sex_male: 1.6128
+      age_years: 0.08440
+      symptom_typical: 2.7112
+      symptom_non_anginal: -0.4675
+      nb_rf: 1.4940
+    interactions:
+      age_years_x_symptom_typical: -0.0187
+      age_years_x_nb_rf: -0.0131
+      symptom_typical_x_nb_rf: -0.2799
+      sex_male_x_nb_rf: -0.2091
+  coding:
+    sex_male: {female: 0, male: 1}
+    symptom_typical: {score_0_1: 0, score_2_or_dyspnoea: 0, score_3: 1}
+    symptom_non_anginal: {score_0_1: 1, score_2_or_dyspnoea: 0, score_3: 0}
+    nb_rf: {count_0_1: 1, count_2_3: 2, count_4_5: 3}
+  coefficient_interpretation_warning: >-
+    Because the formula contains interactions, no main-effect coefficient is
+    a context-free clinical weight or odds ratio. Use the complete equation.
+
+# Values are whole-percent clinical likelihoods transcribed from 2024 ESC
+# Figure 4. Each row is ordered by risk_factor_count_band_order.
+esc_figure_4_lookup_percent:
+  risk_factor_count_band_order: ["0-1", "2-3", "4-5"]
+  symptom_score_0_1:
+    female:
+      age_30_39: [0, 1, 2]
+      age_40_49: [1, 1, 3]
+      age_50_59: [1, 2, 5]
+      age_60_69: [2, 4, 7]
+      age_70_80: [4, 7, 11]
+    male:
+      age_30_39: [1, 2, 5]
+      age_40_49: [2, 4, 8]
+      age_50_59: [4, 7, 12]
+      age_60_69: [8, 12, 17]
+      age_70_80: [15, 19, 24]
+  symptom_score_2_or_dyspnoea:
+    female:
+      age_30_39: [0, 1, 3]
+      age_40_49: [1, 2, 5]
+      age_50_59: [2, 3, 7]
+      age_60_69: [3, 6, 11]
+      age_70_80: [6, 10, 16]
+    male:
+      age_30_39: [2, 4, 8]
+      age_40_49: [3, 6, 12]
+      age_50_59: [6, 11, 17]
+      age_60_69: [12, 17, 25]
+      age_70_80: [22, 27, 34]
+  symptom_score_3:
+    female:
+      age_30_39: [2, 5, 10]
+      age_40_49: [4, 7, 12]
+      age_50_59: [6, 10, 15]
+      age_60_69: [10, 14, 19]
+      age_70_80: [16, 19, 23]
+    male:
+      age_30_39: [9, 14, 22]
+      age_40_49: [14, 20, 27]
+      age_50_59: [21, 27, 33]
+      age_60_69: [32, 35, 39]
+      age_70_80: [44, 44, 45]
+  relationship_to_formula: >-
+    Applying the published rounded coefficients at representative ages 35, 45,
+    55, 65, and 75 and rounding to whole percent reproduces 85 of 90 cells.
+    Five cells differ by one percentage point, plausibly because the formula
+    coefficients are published to limited precision or because the ESC table
+    used unrounded estimates. This explanation is an inference. For ESC lookup
+    mode, the transcribed Figure 4 values above are authoritative; formula mode
+    must return the direct continuous-formula probability without forcing it to
+    equal the table.
+  formula_cross_check:
+    cells_checked: 90
+    exact_matches_using_published_coefficients: 85
+    one_percentage_point_differences:
+      - {symptom_score: "0-1", sex: male, age_band: age_50_59, risk_factor_band: "4-5", formula_rounded: 11, esc_table: 12}
+      - {symptom_score: "2", sex: male, age_band: age_60_69, risk_factor_band: "4-5", formula_rounded: 24, esc_table: 25}
+      - {symptom_score: "3", sex: male, age_band: age_50_59, risk_factor_band: "4-5", formula_rounded: 32, esc_table: 33}
+      - {symptom_score: "3", sex: male, age_band: age_60_69, risk_factor_band: "0-1", formula_rounded: 31, esc_table: 32}
+      - {symptom_score: "3", sex: male, age_band: age_60_69, risk_factor_band: "4-5", formula_rounded: 38, esc_table: 39}
+
+clinical_likelihood_categories:
+  - {id: very_low, lower_bound_percent: 0, upper_bound_percent: 5, lower_inclusive: true, upper_inclusive: true}
+  - {id: low, lower_bound_percent: 5, upper_bound_percent: 15, lower_inclusive: false, upper_inclusive: true}
+  - {id: moderate, lower_bound_percent: 15, upper_bound_percent: 50, lower_inclusive: false, upper_inclusive: true}
+  - {id: high, lower_bound_percent: 50, upper_bound_percent: 85, lower_inclusive: false, upper_inclusive: true}
+  - {id: very_high, lower_bound_percent: 85, upper_bound_percent: 100, lower_inclusive: false, upper_inclusive: true}
+category_note: >-
+  ESC Figure 4 contains only very-low, low, and moderate cells (maximum 45%).
+  The high and very-high thresholds are retained from the ESC diagnostic
+  pathway for interpreting non-tabulated or adjusted clinical likelihoods.
+
+not_rf_cl_inputs:
+  candidate_variables_tested_but_excluded_from_final_rf_cl:
+    - body_mass_index
+    - estimated_glomerular_filtration_rate
+    - charlson_comorbidity_index
+  belongs_to_a_different_model:
+    coronary_artery_calcium_score: CACS_CL_not_RF_CL
+  prohibited_substitutions:
+    - laboratory_lipids_are_not_automatically_dyslipidaemia_diagnosis
+    - measured_blood_pressure_is_not_automatically_hypertension_diagnosis
+    - measured_glucose_or_hba1c_is_not_automatically_diabetes_diagnosis
+    - current_smoking_only_is_incomplete_because_past_smoking_counts
+    - non_first_degree_family_history_is_not_the_ESC_family_history_definition
+    - missing_risk_factor_must_not_be_encoded_as_absent
+    - missing_symptoms_must_not_be_assigned_score_0
+
+implementation_policy:
+  preferred_guideline_mode: esc_figure_4_lookup_percent
+  continuous_formula_mode: original_formula
+  strict_complete_case_required: true
+  out_of_range_age_policy: invalid_for_esc_lookup_do_not_extrapolate
+  asymptomatic_population_policy: off_label_not_guideline_concordant
+  calibration_policy: >-
+    Do not refit, recalibrate, tune thresholds, or select a favorable subset
+    and still label the result as the published RF-CL comparator. Any such
+    model must be named as a locally adapted model.
+  output_fields:
+    - rf_cl_probability
+    - rf_cl_percent
+    - rf_cl_category
+    - computation_mode
+    - input_completeness_flag
+
+current_project_audit:
+  implementation_status: blocked_pending_exact_required_fields
+  blocking_fields:
+    ukb:
+      - symptom_presentation
+      - family_history_early_cad
+      - diagnosed_hypertension
+      - diagnosed_diabetes
+      - diagnosed_dyslipidaemia
+    community:
+      - symptom_presentation
+      - family_history_early_cad
+      - diagnosed_dyslipidaemia
+  claim_boundary: >-
+    RF-CL is an off-label comparator in an asymptomatic community cohort and
+    must not be reported as implemented from laboratory proxies. A common-
+    feature logistic baseline is not RF-CL and must be labelled separately.

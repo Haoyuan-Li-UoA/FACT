@@ -1,0 +1,16 @@
+[
+  {
+    "disease": "IHD",
+    "lambda_stacked": 0.8,
+    "test_n": 9666,
+    "max_absolute_error": 2.220446049250313e-16,
+    "matches_at_1e_minus_7": true
+  },
+  {
+    "disease": "AF",
+    "lambda_stacked": 0.55,
+    "test_n": 9666,
+    "max_absolute_error": 2.220446049250313e-16,
+    "matches_at_1e_minus_7": true
+  }
+]
